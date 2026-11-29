@@ -14,9 +14,11 @@ export default function ScrollArea({
   contentClassName = "",
 }: ScrollAreaProps) {
   return (
-    <BaseScrollArea.Root className={`flex flex-col w-full ${className}`.trim()}>
+    <BaseScrollArea.Root
+      className={`flex flex-col w-full min-h-0 ${className}`.trim()}
+    >
       <BaseScrollArea.Viewport
-        className={`w-full rounded-xl overscroll-contain focus-visible:outline-2 focus-visible:outline-main-100 ${viewportClassName}`.trim()}
+        className={`flex-1 min-h-0 w-full rounded-xl overscroll-contain focus-visible:outline-2 focus-visible:outline-main-100 ${viewportClassName}`.trim()}
       >
         <BaseScrollArea.Content
           className={`px-1 py-1 pe-3.5 ${contentClassName}`.trim()}

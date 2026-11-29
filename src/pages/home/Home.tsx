@@ -129,17 +129,17 @@ export default function Home() {
   const isReady = users.length >= 4;
 
   return (
-    <main className="flex flex-col max-w-3xl min-h-screen gap-8 px-4 py-8 mx-auto sm:py-12">
-      <header className="flex items-start justify-between gap-4 pb-6 border-b border-surface-border">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center rounded-2xl size-14 bg-slate-100 ring-1 ring-white/20 shrink-0">
-            <img src={mafiaImage} alt="" className="size-9" />
+    <main className="flex flex-col w-full max-w-3xl gap-4 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] mx-auto h-dvh sm:py-6 sm:gap-6">
+      <header className="flex items-start justify-between gap-3 pb-4 border-b shrink-0 border-surface-border">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center justify-center rounded-2xl size-12 sm:size-14 bg-slate-100 ring-1 ring-white/20 shrink-0">
+            <img src={mafiaImage} alt="" className="size-8 sm:size-9" />
           </div>
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold sm:text-3xl text-ink-primary">
+          <div className="space-y-0.5">
+            <h1 className="text-xl font-bold sm:text-3xl text-ink-primary">
               لعبة مافيا
             </h1>
-            <p className="text-sm leading-relaxed sm:text-base text-ink-secondary">
+            <p className="text-xs leading-relaxed sm:text-base text-ink-secondary">
               تحدي الخداع والاستنتاج الجماعي — اكتشفوا المافيا قبل أن يقضي
               عليكم.
             </p>
@@ -149,7 +149,8 @@ export default function Home() {
         <button
           type="button"
           onClick={() => setShowInfo(true)}
-          className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-sm font-medium transition-colors border rounded-xl border-surface-border bg-surface-card text-ink-primary hover:bg-surface-elevated shrink-0"
+          aria-label="قواعد اللعبة"
+          className="inline-flex items-center gap-2 min-h-[44px] px-3 py-2 text-sm font-medium transition-colors border rounded-xl border-surface-border bg-surface-card text-ink-primary hover:bg-surface-elevated shrink-0"
         >
           <img className="size-5" src={infoImage} alt="" />
           <span className="hidden sm:inline">قواعد اللعبة</span>
@@ -158,10 +159,10 @@ export default function Home() {
 
       <section
         aria-labelledby="players-heading"
-        className="flex flex-col gap-5 p-5 border rounded-2xl sm:p-6 border-surface-border bg-surface-card/75"
+        className="flex flex-col flex-1 min-h-0 gap-4 p-4 border rounded-2xl sm:p-6 border-surface-border bg-surface-card/75"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="players-heading" className="text-lg font-bold text-ink-primary">
+        <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <h2 id="players-heading" className="text-base font-bold sm:text-lg text-ink-primary">
             اللاعبون ({users.length})
           </h2>
           <span
@@ -185,7 +186,7 @@ export default function Home() {
         {users.length === 0 ? (
           <div
             role="status"
-            className="flex flex-col items-center gap-3 py-10 text-center border border-dashed rounded-xl border-surface-border bg-surface-base/40"
+            className="flex flex-col items-center justify-center flex-1 gap-3 p-6 text-center border border-dashed rounded-xl border-surface-border bg-surface-base/40"
           >
             <p className="text-base font-semibold text-ink-primary">
               لا يوجد لاعبون بعد
@@ -201,8 +202,8 @@ export default function Home() {
             />
           </div>
         ) : (
-          <ScrollArea viewportClassName="max-h-72 sm:max-h-80">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ScrollArea className="flex-1 min-h-0">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {users.map((name, index) => (
                 <Card
                   name={name}
@@ -218,7 +219,7 @@ export default function Home() {
         )}
       </section>
 
-      <div className="flex flex-col-reverse gap-3 mt-auto sm:flex-row">
+      <div className="flex flex-row gap-3 shrink-0">
         <Button
           className="flex-1"
           disabled={!isReady}
@@ -228,7 +229,7 @@ export default function Home() {
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 font-semibold transition-colors border rounded-xl border-main-100/50 bg-main-100/10 text-main-100 hover:bg-main-100/20"
+          className="inline-flex items-center justify-center gap-2 min-h-[46px] px-4 sm:px-5 py-2.5 text-sm sm:text-base font-semibold transition-colors border rounded-xl border-main-100/50 bg-main-100/10 text-main-100 hover:bg-main-100/20 shrink-0"
         >
           <img src={userImage} alt="" className="size-5" />
           <span>إضافة لاعب</span>

@@ -139,11 +139,11 @@ export default function Status() {
     : "نتيجة الليل";
 
   return (
-    <div className="flex flex-col max-w-lg min-h-screen gap-6 px-4 py-6 mx-auto sm:py-10">
-      <header className="flex items-center justify-between gap-4">
+    <div className="flex flex-col w-full max-w-lg gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] mx-auto h-dvh sm:py-6 sm:gap-5">
+      <header className="flex items-center justify-between gap-4 shrink-0">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-sm font-medium transition-colors border rounded-xl border-surface-border bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated"
+          className="inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 text-sm font-medium transition-colors border rounded-xl border-surface-border bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated"
         >
           <img src={homeImage} alt="" className="size-5" />
           <span>الرئيسية</span>
@@ -154,51 +154,55 @@ export default function Status() {
         </span>
       </header>
 
-      <main className="flex flex-col items-center gap-6 p-6 text-center border rounded-2xl sm:p-8 border-surface-border bg-surface-card animate-reveal">
+      <main className="flex flex-col flex-1 min-h-0 gap-4 p-4 text-center border rounded-2xl sm:p-6 border-surface-border bg-surface-card animate-reveal">
         {showNightSummary && (
-          <div className="flex flex-col items-center w-full gap-5">
-            <span
-              className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-semibold rounded-full border ${
-                nightVictim === ""
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : "border-rose-500/30 bg-rose-500/10 text-rose-300"
-              }`}
-            >
-              <span aria-hidden="true">
-                {nightVictim === "" ? "✓" : "!"}
+          <>
+            <div className="flex flex-col items-center justify-center flex-1 w-full gap-4">
+              <span
+                className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-semibold rounded-full border ${
+                  nightVictim === ""
+                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                    : "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                }`}
+              >
+                <span aria-hidden="true">
+                  {nightVictim === "" ? "✓" : "!"}
+                </span>
+                <span>
+                  {nightVictim === "" ? "ليلة آمنة" : "ضحية الليل"}
+                </span>
               </span>
-              <span>
-                {nightVictim === "" ? "ليلة آمنة" : "ضحية الليل"}
-              </span>
-            </span>
 
-            <h1 className="text-2xl font-bold leading-snug sm:text-3xl text-ink-primary">
-              {nightVictim === ""
-                ? "مفيش احد مات"
-                : `اللاعب ${nightVictim} مات`}
-            </h1>
+              <h1 className="text-2xl font-bold leading-snug sm:text-3xl text-ink-primary">
+                {nightVictim === ""
+                  ? "مفيش احد مات"
+                  : `اللاعب ${nightVictim} مات`}
+              </h1>
+            </div>
 
             {!end && (
               <Button
-                className="w-full"
+                className="w-full shrink-0"
                 text="بدء التصويت"
                 handleClick={() => setVote(true)}
               />
             )}
-          </div>
+          </>
         )}
 
         {vote && (
-          <div className="flex flex-col items-center w-full gap-5">
-            <div className="space-y-2">
-              <p className="text-sm text-ink-secondary">دور التصويت للاعب</p>
-              <h1 className="text-3xl font-bold sm:text-4xl text-main-100">
+          <>
+            <div className="space-y-1 shrink-0">
+              <p className="text-xs sm:text-sm text-ink-secondary">
+                دور التصويت للاعب
+              </p>
+              <h1 className="text-2xl font-bold sm:text-3xl text-main-100">
                 {currentUser?.user}
               </h1>
             </div>
 
             {!show ? (
-              <div className="flex flex-col items-center w-full gap-4 p-6 border border-dashed rounded-xl border-surface-border bg-surface-base/40">
+              <div className="flex flex-col items-center justify-center flex-1 w-full gap-4 p-6 border border-dashed rounded-xl border-surface-border bg-surface-base/40">
                 <p className="text-sm leading-relaxed text-ink-secondary">
                   اضغط لإظهار قائمة التصويت واختيار المشتبه به سراً.
                 </p>
@@ -210,24 +214,25 @@ export default function Status() {
                 />
               </div>
             ) : (
-              <div className="flex flex-col w-full gap-5 animate-reveal">
-                <p className="text-sm font-medium text-ink-secondary">
+              <div className="flex flex-col flex-1 w-full min-h-0 gap-3 animate-reveal">
+                <p className="text-sm font-medium text-ink-secondary shrink-0">
                   اختر الشخص الذي تشتبه أنه المافيا
                 </p>
                 <Vote game={gameStruct} sendTo={handleSelectVote} />
-                <Button
-                  className="w-full"
-                  text={next === gameStruct.length - 1 ? "عرض النتيجة" : "التالي"}
-                  disabled={!isActive}
-                  handleClick={handleClickSubmit}
-                />
               </div>
             )}
-          </div>
+
+            <Button
+              className="w-full shrink-0"
+              text={next === gameStruct.length - 1 ? "عرض النتيجة" : "التالي"}
+              disabled={!show || !isActive}
+              handleClick={handleClickSubmit}
+            />
+          </>
         )}
 
         {end && isTie && (
-          <div className="space-y-2">
+          <div className="flex flex-col items-center justify-center flex-1 space-y-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold border rounded-full border-amber-400/30 bg-amber-400/10 text-amber-300">
               <span aria-hidden="true">=</span>
               <span>تساوي الأصوات</span>
@@ -240,7 +245,7 @@ export default function Status() {
         )}
 
         {showVoteOutcome && (
-          <div className="space-y-2">
+          <div className="flex flex-col items-center justify-center flex-1 space-y-2">
             <h1 className="text-2xl font-bold sm:text-3xl text-ink-primary">
               <span className="text-main-100">{voteName}</span>{" "}
               {voteName === mafiaName ? "هو المافيا" : "مش هو المافيا"}
@@ -249,31 +254,33 @@ export default function Status() {
         )}
 
         {end && winner !== null && (
-          <div
-            role="status"
-            className={`flex flex-col items-center w-full gap-4 p-5 border rounded-xl ${
-              winner === "mafia"
-                ? "border-rose-500/40 bg-rose-500/10"
-                : "border-emerald-500/40 bg-emerald-500/10"
-            }`}
-          >
-            <div className="flex items-center justify-center p-3 rounded-full bg-slate-100 size-16 ring-2 ring-white/20">
-              <img src={mafiaImage} alt="" className="size-10" />
-            </div>
-            <p
-              className={`text-xl font-bold sm:text-2xl ${
-                winner === "mafia" ? "text-rose-200" : "text-emerald-200"
+          <div className="flex flex-col items-center justify-center flex-1 w-full">
+            <div
+              role="status"
+              className={`flex flex-col items-center w-full gap-4 p-5 border rounded-xl ${
+                winner === "mafia"
+                  ? "border-rose-500/40 bg-rose-500/10"
+                  : "border-emerald-500/40 bg-emerald-500/10"
               }`}
             >
-              {winnerMessage}
-            </p>
+              <div className="flex items-center justify-center p-3 rounded-full bg-slate-100 size-16 ring-2 ring-white/20">
+                <img src={mafiaImage} alt="" className="size-10" />
+              </div>
+              <p
+                className={`text-xl font-bold sm:text-2xl ${
+                  winner === "mafia" ? "text-rose-200" : "text-emerald-200"
+                }`}
+              >
+                {winnerMessage}
+              </p>
+            </div>
           </div>
         )}
 
         {canStartNextRound && (
           <Link
             to="/start"
-            className="inline-flex items-center justify-center w-full min-h-[46px] px-6 py-2.5 font-semibold text-white transition-colors rounded-xl bg-main-200 hover:bg-[#a33756]"
+            className="inline-flex items-center justify-center w-full min-h-[46px] px-6 py-2.5 font-semibold text-white transition-colors rounded-xl bg-main-200 hover:bg-[#a33756] shrink-0"
             state={nextRoundState}
           >
             بدء الجولة التالية
@@ -283,7 +290,7 @@ export default function Status() {
         {end && winner !== null && (
           <Link
             to="/"
-            className="inline-flex items-center justify-center w-full min-h-[46px] px-6 py-2.5 font-semibold text-white transition-colors rounded-xl bg-main-200 hover:bg-[#a33756]"
+            className="inline-flex items-center justify-center w-full min-h-[46px] px-6 py-2.5 font-semibold text-white transition-colors rounded-xl bg-main-200 hover:bg-[#a33756] shrink-0"
           >
             لعبة جديدة
           </Link>
