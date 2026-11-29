@@ -1,83 +1,68 @@
-import mafaImage from "../assets/icons/mafia.svg";
+import mafiaImage from "../assets/icons/mafia.svg";
 import citizenImage from "../assets/icons/citizen.svg";
 import physicianImage from "../assets/icons/physician.svg";
 import inspectorImage from "../assets/icons/inspector.svg";
 
 import { Person } from "./interfase";
-export function getRondomArray(arr: string[]) {
-  const arrRandom = Array(arr.length).fill(null);
 
-  const randomValue: number[] = [];
-  let i = 0;
+const ROLE_LABELS: Record<string, string> = {
+  mafia: "مافيا",
+  physician: "طبيب",
+  inspector: "محقق",
+};
 
-  while (i < arr.length) {
-    const randomNumber = Math.floor(Math.random() * arr.length);
-    if (!randomValue.includes(randomNumber)) {
-      arrRandom[randomNumber] = arr[i];
-      randomValue.push(randomNumber);
-      i++;
-    }
-  }
-
-  return arrRandom;
-}
-export function getStructGame(users: string[], rules: string[]) {
-  const myStruct: Person[] = [];
-  for (let i = 0; i < users.length; i++) {
-    myStruct.push({
-      user: users[i],
-      rule: rules[i],
-      target: "",
-      vote: "",
-    });
-  }
-  return myStruct;
-}
-
-export function getRuleAR(rule: string) {
-  if (rule === "mafia") return "مافيا";
-
-  if (rule === "physician") return "طبيب";
-
-  if (rule === "inspector") return "محقق";
-
-  return "مواطن";
-}
-
-export function getMafi(game: Person[]) {
-  let mafia = "";
-  game.map((e) => {
-    if (e.rule === "mafia") {
-      mafia = e.user;
-    }
-  });
-  return mafia;
-}
-
-export function whoIsDed(game: Person[]) {
-  let mafiaValue = "";
-  let physicianValue = "";
-
-  game.map((e) => {
-    if (e.rule === "mafia") {
-      mafiaValue = e.target;
-    }
-    if (e.rule === "physician") {
-      physicianValue = e.target;
-    }
-  });
-
-  return mafiaValue === physicianValue ? "" : mafiaValue;
-}
-
-export function deleteUser(ded: string, game: Person[]): Person[] {
-  const newGame = game.filter((e) => e.user != ded);
-  return newGame;
-}
+const ROLE_IMAGES: Record<string, string> = {
+  mafia: mafiaImage,
+  physician: physicianImage,
+  inspector: inspectorImage,
+};
 
 export interface VoteResult {
   isTie: boolean;
   votedUser: string;
+}
+
+export function shuffleArray<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+export function getStructGame(users: string[], rules: string[]): Person[] {
+  return users.map((user, index) => ({
+    user,
+    rule: rules[index],
+    target: "",
+    vote: "",
+  }));
+}
+
+export function getRoleLabel(rule: string): string {
+  return ROLE_LABELS[rule] ?? "مواطن";
+}
+
+export function getRoleImage(rule: string): string {
+  return ROLE_IMAGES[rule] ?? citizenImage;
+}
+
+export function getMafiaName(game: Person[]): string {
+  return game.find((person) => person.rule === "mafia")?.user ?? "";
+}
+
+export function whoIsDed(game: Person[]): string {
+  const mafiaTarget =
+    game.find((person) => person.rule === "mafia")?.target ?? "";
+  const physicianTarget =
+    game.find((person) => person.rule === "physician")?.target ?? "";
+
+  return mafiaTarget === physicianTarget ? "" : mafiaTarget;
+}
+
+export function deleteUser(name: string, game: Person[]): Person[] {
+  return game.filter((person) => person.user !== name);
 }
 
 export function getVoteResult(game: Person[]): VoteResult {
@@ -106,19 +91,6 @@ export function resetRoundActions(game: Person[]): Person[] {
   return game.map((person) => ({ ...person, target: "", vote: "" }));
 }
 
-export function getUsers(game: Person[]) {
-  return game.map((e) => e.user);
-}
-
-export function getImages(user: string) {
-  if (user === "physician") {
-    return physicianImage;
-  }
-  if (user === "mafia") {
-    return mafaImage;
-  }
-  if (user === "inspector") {
-    return inspectorImage;
-  }
-  return citizenImage;
+export function getUsers(game: Person[]): string[] {
+  return game.map((person) => person.user);
 }

@@ -3,64 +3,63 @@ import homeImage from "../../assets/icons/home.svg";
 import likeImage from "../../assets/icons/like.svg";
 import disLikeImage from "../../assets/icons/dislike.svg";
 //hooks
-import { useEffect, useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 //helper
 import { gameRule } from "../../helper/staticVar";
 import { Person } from "../../helper/interfase";
-import { getImages, getMafi, getRuleAR } from "../../helper/helper";
+import {
+  getRoleImage,
+  getMafiaName,
+  getRoleLabel,
+} from "../../helper/helper";
 //component
 import Button from "../../components/ui/Button";
 import List from "./List";
-import Conditonal from "../../components/Conditonal";
+
+type InspectorResult = "mafia" | "not_mafia" | null;
 
 export default function Start() {
   const location = useLocation();
   const navigate = useNavigate();
-  const gameStruct = location.state.game as Person[];
-  const users = location.state.users;
+  const [gameStruct, setGameStruct] = useState<Person[]>(location.state.game);
+  const users = location.state.users as string[];
   const [next, setNext] = useState(0);
-  const currentUser = useMemo(() => gameStruct[next] || {}, [gameStruct, next]);
   const [show, setShow] = useState(false);
-  const [like, setLike] = useState(false);
-  const [disLike, setDisLike] = useState(false);
-  const [isActive, setIsActive] = useState(false);
+  const [inspectorResult, setInspectorResult] = useState<InspectorResult>(null);
+  const [hasSelectedTarget, setHasSelectedTarget] = useState(false);
 
-  useEffect(() => {
-    if (currentUser.rule === "citizen") {
-      setIsActive(true);
-    }
-  }, [currentUser]);
+  const currentUser = gameStruct[next];
+  const mafiaName = useMemo(() => getMafiaName(gameStruct), [gameStruct]);
+  const hasNightAction = gameRule.includes(currentUser.rule);
+  const canProceed = show && (!hasNightAction || hasSelectedTarget);
 
-  function getChildData(data: string) {
-    gameStruct[next].target = data;
-    setIsActive(true);
+  function handleSelectTarget(target: string) {
+    setGameStruct((prev) =>
+      prev.map((person, index) =>
+        index === next ? { ...person, target } : person
+      )
+    );
+    setHasSelectedTarget(true);
 
-    if (currentUser.rule === "inspector") {
-      if (currentUser.target === getMafi(gameStruct)) {
-        if (!disLike) {
-          setLike(true);
-        }
-      } else {
-        if (!like) {
-          setDisLike(true);
-        }
-      }
+    // Inspector can only inspect one target per round
+    if (currentUser.rule === "inspector" && inspectorResult === null) {
+      setInspectorResult(target === mafiaName ? "mafia" : "not_mafia");
     }
   }
 
   function handleClickSubmit() {
-    setNext((prev) => (prev < users.length - 1 ? prev + 1 : prev));
-    setShow(false);
-    setDisLike(false);
-    setLike(false);
-    setIsActive(false);
-
     if (next === users.length - 1) {
       navigate("/status", {
         state: { gameStruct },
       });
+      return;
     }
+
+    setNext((prev) => prev + 1);
+    setShow(false);
+    setInspectorResult(null);
+    setHasSelectedTarget(false);
   }
 
   return (
@@ -80,55 +79,57 @@ export default function Start() {
           </p>
         </div>
 
-        <Conditonal condtion={!show}>
+        {!show && (
           <Button
             className="mx-auto bg-transparent border border-main-100 w-fit"
-            text={"اظهار"}
+            text="اظهار"
             handleClick={() => setShow(true)}
           />
-        </Conditonal>
+        )}
 
-        <Conditonal condtion={show}>
-          <p className="text-3xl">
-            انت :
-            <span className="text-main-100">{getRuleAR(currentUser.rule)}</span>
-          </p>
-          <img
-            className="p-2 mx-auto bg-white rounded-full size-20"
-            src={getImages(currentUser.rule)}
-            alt={currentUser.rule}
-          />
-
-          <Conditonal condtion={like}>
+        {show && (
+          <>
+            <p className="text-3xl">
+              انت :
+              <span className="text-main-100">
+                {getRoleLabel(currentUser.rule)}
+              </span>
+            </p>
             <img
-              src={likeImage}
-              className="p-2 mx-auto bg-white rounded-full size-1/4"
-              alt="like"
+              className="p-2 mx-auto bg-white rounded-full size-20"
+              src={getRoleImage(currentUser.rule)}
+              alt={currentUser.rule}
             />
-          </Conditonal>
 
-          <Conditonal condtion={disLike}>
-            <img
-              src={disLikeImage}
-              className="p-2 mx-auto bg-white rounded-full size-1/4"
-              alt="like"
-            />
-          </Conditonal>
+            {inspectorResult === "mafia" && (
+              <img
+                src={likeImage}
+                className="p-2 mx-auto bg-white rounded-full size-1/4"
+                alt="like"
+              />
+            )}
 
-          <Conditonal condtion={gameRule.includes(currentUser.rule)}>
-            <List
-              users={users}
-              rule={currentUser.rule}
-              sendTo={(e) => {
-                getChildData(e);
-              }}
-            />
-          </Conditonal>
-        </Conditonal>
+            {inspectorResult === "not_mafia" && (
+              <img
+                src={disLikeImage}
+                className="p-2 mx-auto bg-white rounded-full size-1/4"
+                alt="dislike"
+              />
+            )}
+
+            {hasNightAction && (
+              <List
+                users={users}
+                rule={currentUser.rule}
+                sendTo={handleSelectTarget}
+              />
+            )}
+          </>
+        )}
 
         <Button
           className="mt-5"
-          disabled={!isActive || !show}
+          disabled={!canProceed}
           handleClick={handleClickSubmit}
           text="التالي"
         />

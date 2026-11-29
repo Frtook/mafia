@@ -1,20 +1,19 @@
 // images
 import homeImage from "../../assets/icons/home.svg";
 // hooks
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-//componets
-import Button from "../..//components/ui/Button";
+// components
+import Button from "../../components/ui/Button";
 import Vote from "./Vote";
-import Conditonal from "../../components/Conditonal";
 
-//helper
+// helper
 import {
   getVoteResult,
   deleteUser,
   whoIsDed,
-  getMafi,
+  getMafiaName,
   getUsers,
   resetRoundActions,
 } from "../../helper/helper";
@@ -22,61 +21,66 @@ import { Person } from "../../helper/interfase";
 
 type Winner = "mafia" | "citizens" | null;
 
+function resolveNightPhase(initialPlayers: Person[]) {
+  const nightVictim = whoIsDed(initialPlayers);
+  const mafiaName = getMafiaName(initialPlayers);
+
+  if (!nightVictim) {
+    return {
+      nightVictim,
+      mafiaName,
+      players: initialPlayers,
+      winner: null as Winner,
+    };
+  }
+
+  const remainingPlayers = deleteUser(nightVictim, initialPlayers);
+  let winner: Winner = null;
+  if (nightVictim === mafiaName) {
+    winner = "citizens";
+  } else if (remainingPlayers.length === 2) {
+    winner = "mafia";
+  }
+
+  return {
+    nightVictim,
+    mafiaName,
+    players: remainingPlayers,
+    winner,
+  };
+}
+
 export default function Status() {
   const location = useLocation();
-  const initialGameStruct = location.state.gameStruct as Person[];
-  const [gameStruct, setGameStruct] = useState<Person[]>(initialGameStruct);
-  const nightVictim = useMemo(
-    () => whoIsDed(initialGameStruct),
-    [initialGameStruct]
+  const initialNight = useMemo(
+    () => resolveNightPhase(location.state.gameStruct as Person[]),
+    [location.state.gameStruct]
   );
-  const mafiaName = useMemo(
-    () => getMafi(initialGameStruct),
-    [initialGameStruct]
-  );
+  const { nightVictim, mafiaName } = initialNight;
 
+  const [gameStruct, setGameStruct] = useState<Person[]>(initialNight.players);
+  const [winner, setWinner] = useState<Winner>(initialNight.winner);
+  const [end, setEnd] = useState(initialNight.winner !== null);
   const [vote, setVote] = useState(false);
   const [next, setNext] = useState(0);
   const [show, setShow] = useState(false);
-  const [end, setEnd] = useState(false);
   const [isTie, setIsTie] = useState(false);
   const [voteName, setVoteName] = useState("");
-  const [winner, setWinner] = useState<Winner>(null);
   const [isActive, setIsActive] = useState(false);
 
-  const currentUser = gameStruct[next] || {};
+  const currentUser = gameStruct[next];
 
-  const getChildData = useCallback(
-    (data: string) => {
+  const handleSelectVote = useCallback(
+    (target: string) => {
       setGameStruct((prev) =>
         prev.map((person, index) =>
-          index === next ? { ...person, vote: data } : person
+          index === next ? { ...person, vote: target } : person
         )
       );
       setIsActive(true);
     },
     [next]
   );
-
-  useEffect(() => {
-    if (!nightVictim) {
-      return;
-    }
-
-    const updatedGameStruct = deleteUser(nightVictim, initialGameStruct);
-    setGameStruct(updatedGameStruct);
-
-    if (nightVictim === mafiaName) {
-      setEnd(true);
-      setWinner("citizens");
-      return;
-    }
-
-    if (updatedGameStruct.length === 2) {
-      setEnd(true);
-      setWinner("mafia");
-    }
-  }, [initialGameStruct, mafiaName, nightVictim]);
 
   function handleClickSubmit() {
     if (next < gameStruct.length - 1) {
@@ -112,6 +116,18 @@ export default function Status() {
     users: getUsers(gameStruct),
   };
 
+  const winnerMessage =
+    winner === "mafia"
+      ? `فاز المافيا (${mafiaName}) — خسر المواطنون`
+      : `فاز المواطنون — خسر المافيا (${mafiaName})`;
+
+  const showNightSummary = !vote && !isTie && voteName === "";
+  const showVoteOutcome = end && !isTie && voteName !== "";
+  const canStartNextRound =
+    end &&
+    winner === null &&
+    (isTie || (voteName !== "" && voteName !== mafiaName && gameStruct.length >= 3));
+
   return (
     <div className="flex flex-col items-center justify-center gap-10 my-10 text-center">
       <Link to="/" className="self-start">
@@ -122,37 +138,45 @@ export default function Status() {
         />
       </Link>
 
-      <Conditonal condtion={!vote && !isTie && voteName === ""}>
-        <p className="text-3xl lg:text-5xl text-main-100">
-          {nightVictim === "" ? "مفيش احد مات" : `اللاعب ${nightVictim} مات`}
-        </p>
-        <Conditonal condtion={!end}>
-          <Button className="" text="تصويت" handleClick={() => setVote(true)} />
-        </Conditonal>
-      </Conditonal>
+      {showNightSummary && (
+        <>
+          <p className="text-3xl lg:text-5xl text-main-100">
+            {nightVictim === "" ? "مفيش احد مات" : `اللاعب ${nightVictim} مات`}
+          </p>
+          {!end && <Button text="تصويت" handleClick={() => setVote(true)} />}
+        </>
+      )}
 
-      <Conditonal condtion={vote}>
-        <p className="text-3xl text-main-200 lg:text-5xl">{currentUser.user}</p>
-        <Conditonal condtion={!show}>
-          <Button text="اظهار" handleClick={() => setShow(true)} />
-        </Conditonal>
-        <Conditonal condtion={show}>
-          <Vote
-            game={gameStruct}
-            sendTo={(e) => {
-              getChildData(e);
-            }}
-          />
-          <Button
-            text="التالي"
-            disabled={!isActive}
-            handleClick={handleClickSubmit}
-          />
-        </Conditonal>
-      </Conditonal>
+      {vote && (
+        <>
+          <p className="text-3xl text-main-200 lg:text-5xl">
+            {currentUser?.user}
+          </p>
+          {!show ? (
+            <Button text="اظهار" handleClick={() => setShow(true)} />
+          ) : (
+            <>
+              <Vote game={gameStruct} sendTo={handleSelectVote} />
+              <Button
+                text="التالي"
+                disabled={!isActive}
+                handleClick={handleClickSubmit}
+              />
+            </>
+          )}
+        </>
+      )}
 
-      <Conditonal condtion={end && isTie}>
-        <span className="text-4xl">تعادل</span>
+      {end && isTie && <span className="text-4xl">تعادل</span>}
+
+      {showVoteOutcome && (
+        <span className="text-4xl">
+          <span className="text-main-100">{voteName}</span>{" "}
+          {voteName === mafiaName ? "هو المافيا" : "مش هو المافيا"}
+        </span>
+      )}
+
+      {canStartNextRound && (
         <Link
           to="/start"
           className="block p-2 mt-5 font-bold text-center text-white rounded-lg bg-main-200"
@@ -160,48 +184,21 @@ export default function Status() {
         >
           رجوع
         </Link>
-      </Conditonal>
+      )}
 
-      <Conditonal condtion={end && !isTie && voteName !== ""}>
-        <Conditonal condtion={voteName === mafiaName}>
-          <span className="text-4xl">
-            <span className="text-main-100">{voteName}</span> هو المافيا
-          </span>
-        </Conditonal>
-        <Conditonal condtion={voteName !== mafiaName}>
-          <span className="text-4xl">
-            <span className="text-main-100">{voteName}</span> مش هو المافيا
-          </span>
-          <Conditonal condtion={winner === null && gameStruct.length >= 3}>
-            <Link
-              to="/start"
-              className="block p-2 mt-5 font-bold text-center text-white rounded-lg bg-main-200"
-              state={nextRoundState}
-            >
-              رجوع
-            </Link>
-          </Conditonal>
-        </Conditonal>
-      </Conditonal>
-
-      <Conditonal condtion={end && winner !== null}>
-        <Conditonal condtion={winner === "mafia"}>
+      {end && winner !== null && (
+        <>
           <span className="block mt-4 text-4xl font-bold text-center text-main-100">
-            فاز المافيا ({mafiaName}) — خسر المواطنون
+            {winnerMessage}
           </span>
-        </Conditonal>
-        <Conditonal condtion={winner === "citizens"}>
-          <span className="block mt-4 text-4xl font-bold text-center text-main-100">
-            فاز المواطنون — خسر المافيا ({mafiaName})
-          </span>
-        </Conditonal>
-        <Link
-          to="/"
-          className="block px-5 py-2 mt-2 font-bold text-center text-white rounded-lg bg-main-200"
-        >
-          لعبة جديدة
-        </Link>
-      </Conditonal>
+          <Link
+            to="/"
+            className="block px-5 py-2 mt-2 font-bold text-center text-white rounded-lg bg-main-200"
+          >
+            لعبة جديدة
+          </Link>
+        </>
+      )}
     </div>
   );
 }

@@ -1,26 +1,25 @@
-export default function Button({
-  text,
-  handleClick,
-  className,
-  disabled,
-  chlidren,
-}: {
+interface ButtonProps {
   text: string;
   handleClick: () => void;
   className?: string;
   disabled?: boolean;
-  chlidren?: React.ReactNode;
-}) {
+}
+
+export default function Button({
+  text,
+  handleClick,
+  className = "",
+  disabled = false,
+}: ButtonProps) {
+  const backgroundClass = disabled ? "bg-gray-500" : "bg-main-200";
+
   return (
     <button
-      className={`${className} ${
-        disabled ? "bg-gray-500" : "bg-main-200"
-      }  font-bold text-white rounded-lg px-5 py-2`}
+      className={`${className} ${backgroundClass} font-bold text-white rounded-lg px-5 py-2`.trim()}
       onClick={handleClick}
       disabled={disabled}
     >
       {text && <span>{text}</span>}
-      {chlidren}
     </button>
   );
 }

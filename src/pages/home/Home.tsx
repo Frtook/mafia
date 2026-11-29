@@ -1,20 +1,21 @@
 //images
-import infoImage from "../..//assets/icons/info.svg";
-import userImage from "../..//assets/icons/add-users.svg";
+import infoImage from "../../assets/icons/info.svg";
+import userImage from "../../assets/icons/add-users.svg";
 //components
 import Button from "../../components/ui/Button.tsx";
-import Conditonal from "../../components/Conditonal.tsx";
 //hooks
 import { useState, useEffect } from "react";
 //home
 import Popup from "./Popup.tsx";
 import Card from "./Card.tsx";
-//helper
-import { getRondomArray, getStructGame } from "../../helper/helper.ts";
-import { useNavigate } from "react-router-dom";
-import { getItem, setItem } from "../../helper/localStorage.js";
 import Info from "./Info.tsx";
+//helper
+import { shuffleArray, getStructGame } from "../../helper/helper.ts";
+import { useNavigate } from "react-router-dom";
+import { getItem, setItem } from "../../helper/localStorage.ts";
 import { gameRule } from "../../helper/staticVar.ts";
+
+type UserModalMode = "add" | "edit" | null;
 
 function loadSavedUsers(): string[] {
   try {
@@ -38,11 +39,8 @@ function loadSavedUsers(): string[] {
 
 export default function Home() {
   const navigate = useNavigate();
-  const [isPopup, setIsPopup] = useState({
-    info: false,
-    addUser: false,
-    EditUser: false,
-  });
+  const [showInfo, setShowInfo] = useState(false);
+  const [userModal, setUserModal] = useState<UserModalMode>(null);
 
   const [users, setUsers] = useState<string[]>(loadSavedUsers);
   const [user, setUser] = useState("");
@@ -53,16 +51,9 @@ export default function Home() {
     setItem("users", JSON.stringify(users));
   }, [users]);
 
-  useEffect(() => {
-    if (isPopup.EditUser) {
-      setUser(users[indexEdit] || "");
-      setError("");
-    }
-  }, [isPopup.EditUser, indexEdit, users]);
-
   const handleStartClick = () => {
-    const randomUsers = getRondomArray(users);
-    const rules = getRondomArray(
+    const randomUsers = shuffleArray(users);
+    const rules = shuffleArray(
       gameRule.concat(Array(users.length - 3).fill("citizen"))
     );
     const game = getStructGame(randomUsers, rules);
@@ -71,19 +62,28 @@ export default function Home() {
     });
   };
 
-  const openAddPopup = () => {
+  const openAddModal = () => {
     setUser("");
     setError("");
-    setIsPopup({ ...isPopup, addUser: true });
+    setUserModal("add");
   };
 
-  const closeUserPopup = (key: "addUser" | "EditUser") => {
-    setIsPopup({ ...isPopup, [key]: false });
+  const openEditModal = (index: number) => {
+    setIndexEdit(index);
+    setUser(users[index] || "");
+    setError("");
+    setUserModal("edit");
+  };
+
+  const closeUserModal = () => {
+    setUserModal(null);
     setUser("");
     setError("");
   };
 
-  const saveUser = (mode: "add" | "edit") => {
+  const handleSaveUser = () => {
+    if (!userModal) return;
+
     const trimmed = user.trim();
     if (!trimmed) {
       setError("يرجى إدخال اسم لاعب صحيح");
@@ -93,40 +93,38 @@ export default function Home() {
     const isDuplicate = users.some(
       (existingUser, index) =>
         existingUser.trim() === trimmed &&
-        (mode === "add" || index !== indexEdit)
+        (userModal === "add" || index !== indexEdit)
     );
     if (isDuplicate) {
       setError("هذا الاسم موجود بالفعل");
       return;
     }
 
-    if (mode === "add") {
+    if (userModal === "add") {
       setUsers([...users, trimmed]);
-      setIsPopup({ ...isPopup, addUser: false });
     } else {
       setUsers(
         users.map((existingUser, index) =>
           index === indexEdit ? trimmed : existingUser
         )
       );
-      setIsPopup({ ...isPopup, EditUser: false });
     }
-    setUser("");
-    setError("");
+    closeUserModal();
   };
 
-  const handleKeyDown = (
-    e: React.KeyboardEvent<HTMLInputElement>,
-    mode: "add" | "edit"
-  ) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
-      saveUser(mode);
+      handleSaveUser();
     }
   };
+
+  const modalTitle =
+    userModal === "add" ? "اضافه لاعب" : `تعديل ${users[indexEdit]}`;
+
   return (
     <div className="container p-4 mx-auto ">
       <div className="flex items-center gap-5">
-        <button onClick={() => setIsPopup({ ...isPopup, info: true })}>
+        <button onClick={() => setShowInfo(true)}>
           <img className="size-16" src={infoImage} alt="" />
         </button>
         <h1 className="text-center">
@@ -134,23 +132,20 @@ export default function Home() {
           عليهم.
         </h1>
       </div>
-      <Conditonal condtion={users.length > 0}>
+      {users.length > 0 && (
         <div className="grid grid-cols-1 gap-5 mt-10 sm:grid-cols-2 lg:grid-cols-3">
-          {users.map((e: string, i: number) => (
+          {users.map((name, index) => (
             <Card
-              name={e}
-              key={i}
-              handleDelete={() => {
-                setUsers([...users].filter((_, index) => i !== index));
-              }}
-              handleEdit={() => {
-                setIndexEdit(i);
-                setIsPopup({ ...isPopup, EditUser: true });
-              }}
+              name={name}
+              key={`${name}-${index}`}
+              handleDelete={() =>
+                setUsers(users.filter((_, itemIndex) => itemIndex !== index))
+              }
+              handleEdit={() => openEditModal(index)}
             />
           ))}
         </div>
-      </Conditonal>
+      )}
       {/* start button */}
       <div className="flex mt-16">
         <Button
@@ -160,7 +155,7 @@ export default function Home() {
           handleClick={handleStartClick}
         />
 
-        <button onClick={openAddPopup}>
+        <button onClick={openAddModal}>
           <img
             src={userImage}
             alt=""
@@ -168,13 +163,12 @@ export default function Home() {
           />
         </button>
       </div>
-      {/* Popup Add */}
-      <Conditonal condtion={isPopup.addUser}>
+      {userModal && (
         <Popup
           className="translate-y-[80%]"
-          handleClose={() => closeUserPopup("addUser")}
-          title="اضافه لاعب"
-          handleClick={() => saveUser("add")}
+          handleClose={closeUserModal}
+          title={modalTitle}
+          handleClick={handleSaveUser}
         >
           <input
             className="w-full p-2 bg-transparent border rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-main-100 border-main-100"
@@ -184,47 +178,23 @@ export default function Home() {
               setUser(e.target.value);
               if (error) setError("");
             }}
-            onKeyDown={(e) => handleKeyDown(e, "add")}
+            onKeyDown={handleKeyDown}
             type="text"
             autoFocus={true}
           />
           {error && <p className="text-sm text-red-400">{error}</p>}
         </Popup>
-      </Conditonal>
-      {/* Popup Edit */}
-      <Conditonal condtion={isPopup.EditUser}>
+      )}
+      {showInfo && (
         <Popup
-          className="translate-y-[80%]"
-          handleClose={() => closeUserPopup("EditUser")}
-          title={`تعديل ${users[indexEdit]}`}
-          handleClick={() => saveUser("edit")}
-        >
-          <input
-            className="w-full p-2 bg-transparent border rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-main-100 border-main-100"
-            placeholder="ادخل لاعب"
-            value={user}
-            onChange={(e) => {
-              setUser(e.target.value);
-              if (error) setError("");
-            }}
-            onKeyDown={(e) => handleKeyDown(e, "edit")}
-            type="text"
-            autoFocus={true}
-          />
-          {error && <p className="text-sm text-red-400">{error}</p>}
-        </Popup>
-      </Conditonal>
-      {/* Popup Info */}
-      <Conditonal condtion={isPopup.info}>
-        <Popup
-          handleClose={() => setIsPopup({ ...isPopup, info: false })}
+          handleClose={() => setShowInfo(false)}
           className="translate-y-[30px]"
           title="شرح اللعبة"
-          handleClick={() => setIsPopup({ ...isPopup, info: false })}
+          handleClick={() => setShowInfo(false)}
         >
           <Info />
         </Popup>
-      </Conditonal>
+      )}
     </div>
   );
 }
