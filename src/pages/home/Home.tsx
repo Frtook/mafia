@@ -16,17 +16,37 @@ import { getItem, setItem } from "../../helper/localStorage.js";
 import Info from "./Info.tsx";
 import { gameRule } from "../../helper/staticVar.ts";
 
+function loadSavedUsers(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(getItem("users") || "[]");
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const validUsers: string[] = [];
+    for (const entry of parsed) {
+      if (typeof entry !== "string") continue;
+      const trimmed = entry.trim();
+      if (trimmed && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        validUsers.push(trimmed);
+      }
+    }
+    return validUsers;
+  } catch {
+    return [];
+  }
+}
+
 export default function Home() {
   const navigate = useNavigate();
-  const localUsers = JSON.parse(getItem("users") || "[]");
   const [isPopup, setIsPopup] = useState({
     info: false,
     addUser: false,
     EditUser: false,
   });
 
-  const [users, setUsers] = useState(localUsers);
+  const [users, setUsers] = useState<string[]>(loadSavedUsers);
   const [user, setUser] = useState("");
+  const [error, setError] = useState("");
   const [indexEdit, setIndexEdit] = useState(0);
 
   useEffect(() => {
@@ -36,6 +56,7 @@ export default function Home() {
   useEffect(() => {
     if (isPopup.EditUser) {
       setUser(users[indexEdit] || "");
+      setError("");
     }
   }, [isPopup.EditUser, indexEdit, users]);
 
@@ -50,27 +71,56 @@ export default function Home() {
     });
   };
 
-  const handleAddUser = () => {
-    if (user.trim()) {
-      setIsPopup({ ...isPopup, addUser: false });
-      setUsers([...users, user]);
-      setUser("");
-    }
-  };
-  const handleEditUser = () => {
-    setUsers([...users, user].filter((_, index) => index !== indexEdit));
-    setIsPopup({ ...isPopup, EditUser: false });
+  const openAddPopup = () => {
     setUser("");
+    setError("");
+    setIsPopup({ ...isPopup, addUser: true });
   };
 
-  const handleKeyDownAdd = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      handleAddUser();
-    }
+  const closeUserPopup = (key: "addUser" | "EditUser") => {
+    setIsPopup({ ...isPopup, [key]: false });
+    setUser("");
+    setError("");
   };
-  const handleKeyDownEdit = (e: React.KeyboardEvent<HTMLInputElement>) => {
+
+  const saveUser = (mode: "add" | "edit") => {
+    const trimmed = user.trim();
+    if (!trimmed) {
+      setError("يرجى إدخال اسم لاعب صحيح");
+      return;
+    }
+
+    const isDuplicate = users.some(
+      (existingUser, index) =>
+        existingUser.trim() === trimmed &&
+        (mode === "add" || index !== indexEdit)
+    );
+    if (isDuplicate) {
+      setError("هذا الاسم موجود بالفعل");
+      return;
+    }
+
+    if (mode === "add") {
+      setUsers([...users, trimmed]);
+      setIsPopup({ ...isPopup, addUser: false });
+    } else {
+      setUsers(
+        users.map((existingUser, index) =>
+          index === indexEdit ? trimmed : existingUser
+        )
+      );
+      setIsPopup({ ...isPopup, EditUser: false });
+    }
+    setUser("");
+    setError("");
+  };
+
+  const handleKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+    mode: "add" | "edit"
+  ) => {
     if (e.key === "Enter") {
-      handleEditUser();
+      saveUser(mode);
     }
   };
   return (
@@ -84,7 +134,7 @@ export default function Home() {
           عليهم.
         </h1>
       </div>
-      <Conditonal condtion={users}>
+      <Conditonal condtion={users.length > 0}>
         <div className="grid grid-cols-1 gap-5 mt-10 sm:grid-cols-2 lg:grid-cols-3">
           {users.map((e: string, i: number) => (
             <Card
@@ -110,7 +160,7 @@ export default function Home() {
           handleClick={handleStartClick}
         />
 
-        <button onClick={() => setIsPopup({ ...isPopup, addUser: true })}>
+        <button onClick={openAddPopup}>
           <img
             src={userImage}
             alt=""
@@ -122,38 +172,46 @@ export default function Home() {
       <Conditonal condtion={isPopup.addUser}>
         <Popup
           className="translate-y-[80%]"
-          handleClose={() => setIsPopup({ ...isPopup, addUser: false })}
+          handleClose={() => closeUserPopup("addUser")}
           title="اضافه لاعب"
-          handleClick={handleAddUser}
+          handleClick={() => saveUser("add")}
         >
           <input
             className="w-full p-2 bg-transparent border rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-main-100 border-main-100"
             placeholder="ادخل لاعب"
             value={user}
-            onChange={(e) => setUser(e.target.value)}
-            onKeyDown={handleKeyDownAdd}
+            onChange={(e) => {
+              setUser(e.target.value);
+              if (error) setError("");
+            }}
+            onKeyDown={(e) => handleKeyDown(e, "add")}
             type="text"
             autoFocus={true}
           />
+          {error && <p className="text-sm text-red-400">{error}</p>}
         </Popup>
       </Conditonal>
       {/* Popup Edit */}
       <Conditonal condtion={isPopup.EditUser}>
         <Popup
           className="translate-y-[80%]"
-          handleClose={() => setIsPopup({ ...isPopup, EditUser: false })}
+          handleClose={() => closeUserPopup("EditUser")}
           title={`تعديل ${users[indexEdit]}`}
-          handleClick={handleEditUser}
+          handleClick={() => saveUser("edit")}
         >
           <input
             className="w-full p-2 bg-transparent border rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-main-100 border-main-100"
             placeholder="ادخل لاعب"
             value={user}
-            onChange={(e) => setUser(e.target.value)}
-            onKeyDown={handleKeyDownEdit}
+            onChange={(e) => {
+              setUser(e.target.value);
+              if (error) setError("");
+            }}
+            onKeyDown={(e) => handleKeyDown(e, "edit")}
             type="text"
             autoFocus={true}
           />
+          {error && <p className="text-sm text-red-400">{error}</p>}
         </Popup>
       </Conditonal>
       {/* Popup Info */}

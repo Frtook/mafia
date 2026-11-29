@@ -1,7 +1,7 @@
 // images
 import homeImage from "../../assets/icons/home.svg";
 // hooks
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 //componets
@@ -11,72 +11,109 @@ import Conditonal from "../../components/Conditonal";
 
 //helper
 import {
-  getVoteName,
+  getVoteResult,
   deleteUser,
   whoIsDed,
   getMafi,
   getUsers,
+  resetRoundActions,
 } from "../../helper/helper";
+import { Person } from "../../helper/interfase";
+
+type Winner = "mafia" | "citizens" | null;
 
 export default function Status() {
   const location = useLocation();
-  const [gameStruct, setGameStruct] = useState(location.state.gameStruct);
-  const ded = whoIsDed(gameStruct);
+  const initialGameStruct = location.state.gameStruct as Person[];
+  const [gameStruct, setGameStruct] = useState<Person[]>(initialGameStruct);
+  const nightVictim = useMemo(
+    () => whoIsDed(initialGameStruct),
+    [initialGameStruct]
+  );
+  const mafiaName = useMemo(
+    () => getMafi(initialGameStruct),
+    [initialGameStruct]
+  );
+
   const [vote, setVote] = useState(false);
   const [next, setNext] = useState(0);
   const [show, setShow] = useState(false);
   const [end, setEnd] = useState(false);
+  const [isTie, setIsTie] = useState(false);
   const [voteName, setVoteName] = useState("");
+  const [winner, setWinner] = useState<Winner>(null);
   const [isActive, setIsActive] = useState(false);
 
   const currentUser = gameStruct[next] || {};
 
   const getChildData = useCallback(
     (data: string) => {
-      gameStruct[next].vote = data;
+      setGameStruct((prev) =>
+        prev.map((person, index) =>
+          index === next ? { ...person, vote: data } : person
+        )
+      );
       setIsActive(true);
     },
-    [next, gameStruct]
+    [next]
   );
-  useEffect(() => {}, [gameStruct]);
+
   useEffect(() => {
-    if (ded) {
-      const mafia = getMafi(gameStruct);
-      if (mafia === ded) {
-        setEnd(true);
-        setVoteName(mafia);
-      } else {
-        const updatedGameStruct = deleteUser(ded, gameStruct);
-        setGameStruct(updatedGameStruct);
-        if (updatedGameStruct.length === 2) {
-          setEnd(true);
-          setVoteName(mafia);
-        }
-      }
+    if (!nightVictim) {
+      return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+
+    const updatedGameStruct = deleteUser(nightVictim, initialGameStruct);
+    setGameStruct(updatedGameStruct);
+
+    if (nightVictim === mafiaName) {
+      setEnd(true);
+      setWinner("citizens");
+      return;
+    }
+
+    if (updatedGameStruct.length === 2) {
+      setEnd(true);
+      setWinner("mafia");
+    }
+  }, [initialGameStruct, mafiaName, nightVictim]);
 
   function handleClickSubmit() {
-    setNext((prev) => (prev < gameStruct.length - 1 ? prev + 1 : prev));
-    if (next === gameStruct.length - 1) {
-      const updatedVoteName = getVoteName(gameStruct);
-      setVoteName(updatedVoteName);
-      if (getMafi(gameStruct) === updatedVoteName) {
-        setVote(false);
-      } else {
-        const updatedGameStruct = deleteUser(updatedVoteName, gameStruct);
-        setGameStruct(updatedGameStruct);
-      }
-      setEnd(true);
-      setVote(false);
+    if (next < gameStruct.length - 1) {
+      setNext((prev) => prev + 1);
+      setIsActive(false);
+      setShow(false);
+      return;
     }
+
+    const result = getVoteResult(gameStruct);
+    if (result.isTie) {
+      setIsTie(true);
+    } else if (result.votedUser === mafiaName) {
+      setVoteName(result.votedUser);
+      setWinner("citizens");
+    } else {
+      const updatedGameStruct = deleteUser(result.votedUser, gameStruct);
+      setGameStruct(updatedGameStruct);
+      setVoteName(result.votedUser);
+      if (updatedGameStruct.length === 2) {
+        setWinner("mafia");
+      }
+    }
+
+    setEnd(true);
+    setVote(false);
     setIsActive(false);
     setShow(false);
   }
 
+  const nextRoundState = {
+    game: resetRoundActions(gameStruct),
+    users: getUsers(gameStruct),
+  };
+
   return (
-    <div className="flex flex-col items-center justify-center gap-10 my-10">
+    <div className="flex flex-col items-center justify-center gap-10 my-10 text-center">
       <Link to="/" className="self-start">
         <img
           src={homeImage}
@@ -85,12 +122,10 @@ export default function Status() {
         />
       </Link>
 
-      <Conditonal condtion={!vote}>
-        <Conditonal condtion={!end}>
-          <p className="text-3xl lg:text-5xl text-main-100">
-            {ded === "" ? "مفيش احد مات" : `اللاعب ${ded} مات`}
-          </p>
-        </Conditonal>
+      <Conditonal condtion={!vote && !isTie && voteName === ""}>
+        <p className="text-3xl lg:text-5xl text-main-100">
+          {nightVictim === "" ? "مفيش احد مات" : `اللاعب ${nightVictim} مات`}
+        </p>
         <Conditonal condtion={!end}>
           <Button className="" text="تصويت" handleClick={() => setVote(true)} />
         </Conditonal>
@@ -116,43 +151,56 @@ export default function Status() {
         </Conditonal>
       </Conditonal>
 
-      <Conditonal condtion={end && voteName === "2"}>
-        <span>تعادل</span>
+      <Conditonal condtion={end && isTie}>
+        <span className="text-4xl">تعادل</span>
         <Link
           to="/start"
           className="block p-2 mt-5 font-bold text-center text-white rounded-lg bg-main-200"
-          state={{ game: gameStruct, users: getUsers(gameStruct) }}
+          state={nextRoundState}
         >
           رجوع
         </Link>
       </Conditonal>
-      <Conditonal condtion={end && voteName != "2" && voteName !== ""}>
-        <Conditonal condtion={getMafi(gameStruct) === voteName}>
+
+      <Conditonal condtion={end && !isTie && voteName !== ""}>
+        <Conditonal condtion={voteName === mafiaName}>
           <span className="text-4xl">
             <span className="text-main-100">{voteName}</span> هو المافيا
           </span>
         </Conditonal>
-        <Conditonal condtion={getMafi(gameStruct) !== voteName}>
+        <Conditonal condtion={voteName !== mafiaName}>
           <span className="text-4xl">
             <span className="text-main-100">{voteName}</span> مش هو المافيا
           </span>
-
-          <Conditonal condtion={gameStruct.length === 2}>
-            <span className="block mt-10 text-4xl text-center text-main-100">
-              فاز {getMafi(gameStruct)}
-            </span>
-          </Conditonal>
-
-          <Conditonal condtion={gameStruct.length >= 3}>
+          <Conditonal condtion={winner === null && gameStruct.length >= 3}>
             <Link
               to="/start"
               className="block p-2 mt-5 font-bold text-center text-white rounded-lg bg-main-200"
-              state={{ game: gameStruct, users: getUsers(gameStruct) }}
+              state={nextRoundState}
             >
               رجوع
             </Link>
           </Conditonal>
         </Conditonal>
+      </Conditonal>
+
+      <Conditonal condtion={end && winner !== null}>
+        <Conditonal condtion={winner === "mafia"}>
+          <span className="block mt-4 text-4xl font-bold text-center text-main-100">
+            فاز المافيا ({mafiaName}) — خسر المواطنون
+          </span>
+        </Conditonal>
+        <Conditonal condtion={winner === "citizens"}>
+          <span className="block mt-4 text-4xl font-bold text-center text-main-100">
+            فاز المواطنون — خسر المافيا ({mafiaName})
+          </span>
+        </Conditonal>
+        <Link
+          to="/"
+          className="block px-5 py-2 mt-2 font-bold text-center text-white rounded-lg bg-main-200"
+        >
+          لعبة جديدة
+        </Link>
       </Conditonal>
     </div>
   );

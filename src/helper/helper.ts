@@ -75,26 +75,35 @@ export function deleteUser(ded: string, game: Person[]): Person[] {
   return newGame;
 }
 
-export function getVoteName(game: Person[]): string {
-  let names: { name: string; count: number }[] = [];
-  game.map((e) => {
-    names.push({ name: e.user, count: 0 });
-  });
-  for (let i = 0; i < names.length; i++) {
-    let count = 0;
-    game.map((e) => {
-      if (e.vote === names[i].name) {
-        count++;
-      }
-    });
-    names[i].count = count;
-  }
-  names = names.sort((a, b) => b.count - a.count);
+export interface VoteResult {
+  isTie: boolean;
+  votedUser: string;
+}
 
-  if (names[0].count === names[1].count) {
-    return "2";
+export function getVoteResult(game: Person[]): VoteResult {
+  const voteCounts = new Map<string, number>();
+  for (const person of game) {
+    voteCounts.set(person.user, 0);
   }
-  return names[0].name;
+  for (const voter of game) {
+    if (voteCounts.has(voter.vote)) {
+      voteCounts.set(voter.vote, (voteCounts.get(voter.vote) ?? 0) + 1);
+    }
+  }
+
+  const sorted = Array.from(voteCounts.entries())
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count);
+
+  if (sorted.length >= 2 && sorted[0].count === sorted[1].count) {
+    return { isTie: true, votedUser: "" };
+  }
+
+  return { isTie: false, votedUser: sorted[0]?.name ?? "" };
+}
+
+export function resetRoundActions(game: Person[]): Person[] {
+  return game.map((person) => ({ ...person, target: "", vote: "" }));
 }
 
 export function getUsers(game: Person[]) {
