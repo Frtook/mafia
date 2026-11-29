@@ -1,5 +1,6 @@
 // images
 import homeImage from "../../assets/icons/home.svg";
+import mafiaImage from "../../assets/icons/mafia.svg";
 // hooks
 import { useCallback, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -126,79 +127,168 @@ export default function Status() {
   const canStartNextRound =
     end &&
     winner === null &&
-    (isTie || (voteName !== "" && voteName !== mafiaName && gameStruct.length >= 3));
+    (isTie ||
+      (voteName !== "" && voteName !== mafiaName && gameStruct.length >= 3));
+
+  const phaseLabel = vote
+    ? `التصويت (${next + 1} من ${gameStruct.length})`
+    : winner !== null
+    ? "نهاية اللعبة"
+    : end
+    ? "نتيجة التصويت"
+    : "نتيجة الليل";
 
   return (
-    <div className="flex flex-col items-center justify-center gap-10 my-10 text-center">
-      <Link to="/" className="self-start">
-        <img
-          src={homeImage}
-          alt="home page"
-          className="bg-main-200 p-2 size-[50px] rounded-2xl mr-5 mt-7 cursor-pointer"
-        />
-      </Link>
-
-      {showNightSummary && (
-        <>
-          <p className="text-3xl lg:text-5xl text-main-100">
-            {nightVictim === "" ? "مفيش احد مات" : `اللاعب ${nightVictim} مات`}
-          </p>
-          {!end && <Button text="تصويت" handleClick={() => setVote(true)} />}
-        </>
-      )}
-
-      {vote && (
-        <>
-          <p className="text-3xl text-main-200 lg:text-5xl">
-            {currentUser?.user}
-          </p>
-          {!show ? (
-            <Button text="اظهار" handleClick={() => setShow(true)} />
-          ) : (
-            <>
-              <Vote game={gameStruct} sendTo={handleSelectVote} />
-              <Button
-                text="التالي"
-                disabled={!isActive}
-                handleClick={handleClickSubmit}
-              />
-            </>
-          )}
-        </>
-      )}
-
-      {end && isTie && <span className="text-4xl">تعادل</span>}
-
-      {showVoteOutcome && (
-        <span className="text-4xl">
-          <span className="text-main-100">{voteName}</span>{" "}
-          {voteName === mafiaName ? "هو المافيا" : "مش هو المافيا"}
-        </span>
-      )}
-
-      {canStartNextRound && (
+    <div className="flex flex-col max-w-lg min-h-screen gap-6 px-4 py-6 mx-auto sm:py-10">
+      <header className="flex items-center justify-between gap-4">
         <Link
-          to="/start"
-          className="block p-2 mt-5 font-bold text-center text-white rounded-lg bg-main-200"
-          state={nextRoundState}
+          to="/"
+          className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-sm font-medium transition-colors border rounded-xl border-surface-border bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated"
         >
-          رجوع
+          <img src={homeImage} alt="" className="size-5" />
+          <span>الرئيسية</span>
         </Link>
-      )}
 
-      {end && winner !== null && (
-        <>
-          <span className="block mt-4 text-4xl font-bold text-center text-main-100">
-            {winnerMessage}
-          </span>
+        <span className="px-3 py-1.5 text-xs font-medium border rounded-full border-surface-border bg-surface-card text-ink-secondary">
+          {phaseLabel}
+        </span>
+      </header>
+
+      <main className="flex flex-col items-center gap-6 p-6 text-center border rounded-2xl sm:p-8 border-surface-border bg-surface-card animate-reveal">
+        {showNightSummary && (
+          <div className="flex flex-col items-center w-full gap-5">
+            <span
+              className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-semibold rounded-full border ${
+                nightVictim === ""
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                  : "border-rose-500/30 bg-rose-500/10 text-rose-300"
+              }`}
+            >
+              <span aria-hidden="true">
+                {nightVictim === "" ? "✓" : "!"}
+              </span>
+              <span>
+                {nightVictim === "" ? "ليلة آمنة" : "ضحية الليل"}
+              </span>
+            </span>
+
+            <h1 className="text-2xl font-bold leading-snug sm:text-3xl text-ink-primary">
+              {nightVictim === ""
+                ? "مفيش احد مات"
+                : `اللاعب ${nightVictim} مات`}
+            </h1>
+
+            {!end && (
+              <Button
+                className="w-full"
+                text="بدء التصويت"
+                handleClick={() => setVote(true)}
+              />
+            )}
+          </div>
+        )}
+
+        {vote && (
+          <div className="flex flex-col items-center w-full gap-5">
+            <div className="space-y-2">
+              <p className="text-sm text-ink-secondary">دور التصويت للاعب</p>
+              <h1 className="text-3xl font-bold sm:text-4xl text-main-100">
+                {currentUser?.user}
+              </h1>
+            </div>
+
+            {!show ? (
+              <div className="flex flex-col items-center w-full gap-4 p-6 border border-dashed rounded-xl border-surface-border bg-surface-base/40">
+                <p className="text-sm leading-relaxed text-ink-secondary">
+                  اضغط لإظهار قائمة التصويت واختيار المشتبه به سراً.
+                </p>
+                <Button
+                  variant="outline"
+                  text="إظهار"
+                  handleClick={() => setShow(true)}
+                  className="w-full sm:w-auto"
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col w-full gap-5 animate-reveal">
+                <p className="text-sm font-medium text-ink-secondary">
+                  اختر الشخص الذي تشتبه أنه المافيا
+                </p>
+                <Vote game={gameStruct} sendTo={handleSelectVote} />
+                <Button
+                  className="w-full"
+                  text={next === gameStruct.length - 1 ? "عرض النتيجة" : "التالي"}
+                  disabled={!isActive}
+                  handleClick={handleClickSubmit}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {end && isTie && (
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold border rounded-full border-amber-400/30 bg-amber-400/10 text-amber-300">
+              <span aria-hidden="true">=</span>
+              <span>تساوي الأصوات</span>
+            </span>
+            <h1 className="text-3xl font-bold text-ink-primary">تعادل</h1>
+            <p className="text-sm text-ink-secondary">
+              لم يخرج أي لاعب من اللعبة في هذه الجولة.
+            </p>
+          </div>
+        )}
+
+        {showVoteOutcome && (
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold sm:text-3xl text-ink-primary">
+              <span className="text-main-100">{voteName}</span>{" "}
+              {voteName === mafiaName ? "هو المافيا" : "مش هو المافيا"}
+            </h1>
+          </div>
+        )}
+
+        {end && winner !== null && (
+          <div
+            role="status"
+            className={`flex flex-col items-center w-full gap-4 p-5 border rounded-xl ${
+              winner === "mafia"
+                ? "border-rose-500/40 bg-rose-500/10"
+                : "border-emerald-500/40 bg-emerald-500/10"
+            }`}
+          >
+            <div className="flex items-center justify-center p-3 rounded-full bg-slate-100 size-16 ring-2 ring-white/20">
+              <img src={mafiaImage} alt="" className="size-10" />
+            </div>
+            <p
+              className={`text-xl font-bold sm:text-2xl ${
+                winner === "mafia" ? "text-rose-200" : "text-emerald-200"
+              }`}
+            >
+              {winnerMessage}
+            </p>
+          </div>
+        )}
+
+        {canStartNextRound && (
+          <Link
+            to="/start"
+            className="inline-flex items-center justify-center w-full min-h-[46px] px-6 py-2.5 font-semibold text-white transition-colors rounded-xl bg-main-200 hover:bg-[#a33756]"
+            state={nextRoundState}
+          >
+            بدء الجولة التالية
+          </Link>
+        )}
+
+        {end && winner !== null && (
           <Link
             to="/"
-            className="block px-5 py-2 mt-2 font-bold text-center text-white rounded-lg bg-main-200"
+            className="inline-flex items-center justify-center w-full min-h-[46px] px-6 py-2.5 font-semibold text-white transition-colors rounded-xl bg-main-200 hover:bg-[#a33756]"
           >
             لعبة جديدة
           </Link>
-        </>
-      )}
+        )}
+      </main>
     </div>
   );
 }

@@ -1,17 +1,18 @@
-//images
+// images
 import infoImage from "../../assets/icons/info.svg";
 import userImage from "../../assets/icons/add-users.svg";
-//components
+import mafiaImage from "../../assets/icons/mafia.svg";
+// components
 import Button from "../../components/ui/Button.tsx";
-//hooks
-import { useState, useEffect } from "react";
-//home
+// hooks
+import { useEffect, useId, useState } from "react";
+import { useNavigate } from "react-router-dom";
+// home
 import Popup from "./Popup.tsx";
 import Card from "./Card.tsx";
 import Info from "./Info.tsx";
-//helper
+// helper
 import { shuffleArray, getStructGame } from "../../helper/helper.ts";
-import { useNavigate } from "react-router-dom";
 import { getItem, setItem } from "../../helper/localStorage.ts";
 import { gameRule } from "../../helper/staticVar.ts";
 
@@ -39,6 +40,8 @@ function loadSavedUsers(): string[] {
 
 export default function Home() {
   const navigate = useNavigate();
+  const inputId = useId();
+  const errorId = useId();
   const [showInfo, setShowInfo] = useState(false);
   const [userModal, setUserModal] = useState<UserModalMode>(null);
 
@@ -119,82 +122,168 @@ export default function Home() {
   };
 
   const modalTitle =
-    userModal === "add" ? "اضافه لاعب" : `تعديل ${users[indexEdit]}`;
+    userModal === "add" ? "إضافة لاعب" : `تعديل ${users[indexEdit]}`;
+  const remainingCount = Math.max(0, 4 - users.length);
+  const isReady = users.length >= 4;
 
   return (
-    <div className="container p-4 mx-auto ">
-      <div className="flex items-center gap-5">
-        <button onClick={() => setShowInfo(true)}>
-          <img className="size-16" src={infoImage} alt="" />
-        </button>
-        <h1 className="text-center">
-          لعبة "مافيا" هي لعبة جماعية حيث يحاول الفريق كشف المافيا قبل أن يقضي
-          عليهم.
-        </h1>
-      </div>
-      {users.length > 0 && (
-        <div className="grid grid-cols-1 gap-5 mt-10 sm:grid-cols-2 lg:grid-cols-3">
-          {users.map((name, index) => (
-            <Card
-              name={name}
-              key={`${name}-${index}`}
-              handleDelete={() =>
-                setUsers(users.filter((_, itemIndex) => itemIndex !== index))
-              }
-              handleEdit={() => openEditModal(index)}
-            />
-          ))}
+    <main className="flex flex-col max-w-3xl min-h-screen gap-8 px-4 py-8 mx-auto sm:py-12">
+      <header className="flex items-start justify-between gap-4 pb-6 border-b border-surface-border">
+        <div className="flex items-center gap-4">
+          <div className="flex items-center justify-center rounded-2xl size-14 bg-slate-100 ring-1 ring-white/20 shrink-0">
+            <img src={mafiaImage} alt="" className="size-9" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold sm:text-3xl text-ink-primary">
+              لعبة مافيا
+            </h1>
+            <p className="text-sm leading-relaxed sm:text-base text-ink-secondary">
+              تحدي الخداع والاستنتاج الجماعي — اكتشفوا المافيا قبل أن يقضي
+              عليكم.
+            </p>
+          </div>
         </div>
-      )}
-      {/* start button */}
-      <div className="flex mt-16">
+
+        <button
+          type="button"
+          onClick={() => setShowInfo(true)}
+          className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-sm font-medium transition-colors border rounded-xl border-surface-border bg-surface-card text-ink-primary hover:bg-surface-elevated shrink-0"
+        >
+          <img className="size-5" src={infoImage} alt="" />
+          <span className="hidden sm:inline">قواعد اللعبة</span>
+        </button>
+      </header>
+
+      <section
+        aria-labelledby="players-heading"
+        className="flex flex-col gap-5 p-5 border rounded-2xl sm:p-6 border-surface-border bg-surface-card/75"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="players-heading" className="text-lg font-bold text-ink-primary">
+            اللاعبون ({users.length})
+          </h2>
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full border ${
+              isReady
+                ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
+                : "bg-surface-elevated text-ink-secondary border-surface-border"
+            }`}
+          >
+            <span aria-hidden="true">{isReady ? "✓" : "•"}</span>
+            <span>
+              {isReady
+                ? "جاهز للبدء"
+                : `أضف ${remainingCount} ${
+                    remainingCount === 1 ? "لاعب" : "لاعبين"
+                  } على الأقل`}
+            </span>
+          </span>
+        </div>
+
+        {users.length === 0 ? (
+          <div
+            role="status"
+            className="flex flex-col items-center gap-3 py-10 text-center border border-dashed rounded-xl border-surface-border bg-surface-base/40"
+          >
+            <p className="text-base font-semibold text-ink-primary">
+              لا يوجد لاعبون بعد
+            </p>
+            <p className="max-w-xs text-sm text-ink-secondary">
+              أضف 4 لاعبين على الأقل ليتم توزيع الأدوار وبدء الجولة.
+            </p>
+            <Button
+              text="إضافة أول لاعب"
+              variant="outline"
+              handleClick={openAddModal}
+              className="mt-1"
+            />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {users.map((name, index) => (
+              <Card
+                name={name}
+                key={`${name}-${index}`}
+                handleDelete={() =>
+                  setUsers(users.filter((_, itemIndex) => itemIndex !== index))
+                }
+                handleEdit={() => openEditModal(index)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <div className="flex flex-col-reverse gap-3 mt-auto sm:flex-row">
         <Button
-          className="w-full rounded-l-none"
-          disabled={users.length < 4}
-          text="بدا"
+          className="flex-1"
+          disabled={!isReady}
+          text="ابدأ اللعبة"
           handleClick={handleStartClick}
         />
-
-        <button onClick={openAddModal}>
-          <img
-            src={userImage}
-            alt=""
-            className=" bg-main-100 hover:bg-main-100/70 rounded-l-2xl h-[40px]"
-          />
+        <button
+          type="button"
+          onClick={openAddModal}
+          className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 font-semibold transition-colors border rounded-xl border-main-100/50 bg-main-100/10 text-main-100 hover:bg-main-100/20"
+        >
+          <img src={userImage} alt="" className="size-5" />
+          <span>إضافة لاعب</span>
         </button>
       </div>
+
       {userModal && (
         <Popup
-          className="translate-y-[80%]"
           handleClose={closeUserModal}
           title={modalTitle}
           handleClick={handleSaveUser}
+          confirmText={userModal === "add" ? "إضافة" : "حفظ التعديل"}
         >
-          <input
-            className="w-full p-2 bg-transparent border rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-main-100 border-main-100"
-            placeholder="ادخل لاعب"
-            value={user}
-            onChange={(e) => {
-              setUser(e.target.value);
-              if (error) setError("");
-            }}
-            onKeyDown={handleKeyDown}
-            type="text"
-            autoFocus={true}
-          />
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          <div>
+            <label
+              htmlFor={inputId}
+              className="block mb-2 text-sm font-medium text-ink-secondary"
+            >
+              اسم اللاعب
+            </label>
+            <input
+              id={inputId}
+              className="w-full px-4 py-3 text-base transition-colors border rounded-xl bg-surface-elevated text-ink-primary placeholder:text-ink-secondary/60 border-surface-border focus:border-main-100"
+              placeholder="مثال: أحمد"
+              value={user}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? errorId : undefined}
+              onChange={(e) => {
+                setUser(e.target.value);
+                if (error) setError("");
+              }}
+              onKeyDown={handleKeyDown}
+              type="text"
+              autoFocus
+            />
+            {error && (
+              <p
+                id={errorId}
+                role="alert"
+                className="flex items-center gap-2 mt-2 text-sm text-rose-300"
+              >
+                <span aria-hidden="true">⚠</span>
+                <span>{error}</span>
+              </p>
+            )}
+          </div>
         </Popup>
       )}
+
       {showInfo && (
         <Popup
           handleClose={() => setShowInfo(false)}
-          className="translate-y-[30px]"
-          title="شرح اللعبة"
+          title="قواعد اللعبة"
           handleClick={() => setShowInfo(false)}
+          confirmText="فهمت"
         >
           <Info />
         </Popup>
       )}
-    </div>
+    </main>
   );
 }

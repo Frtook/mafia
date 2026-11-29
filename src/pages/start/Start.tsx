@@ -1,11 +1,11 @@
-//images
+// images
 import homeImage from "../../assets/icons/home.svg";
 import likeImage from "../../assets/icons/like.svg";
 import disLikeImage from "../../assets/icons/dislike.svg";
-//hooks
+// hooks
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-//helper
+// helper
 import { gameRule } from "../../helper/staticVar";
 import { Person } from "../../helper/interfase";
 import {
@@ -13,11 +13,17 @@ import {
   getMafiaName,
   getRoleLabel,
 } from "../../helper/helper";
-//component
+// components
 import Button from "../../components/ui/Button";
 import List from "./List";
 
 type InspectorResult = "mafia" | "not_mafia" | null;
+
+const ROLE_TEXT_COLORS: Record<string, string> = {
+  mafia: "text-rose-300",
+  physician: "text-main-100",
+  inspector: "text-emerald-300",
+};
 
 export default function Start() {
   const location = useLocation();
@@ -33,6 +39,7 @@ export default function Start() {
   const mafiaName = useMemo(() => getMafiaName(gameStruct), [gameStruct]);
   const hasNightAction = gameRule.includes(currentUser.rule);
   const canProceed = show && (!hasNightAction || hasSelectedTarget);
+  const roleColorClass = ROLE_TEXT_COLORS[currentUser.rule] ?? "text-ink-primary";
 
   function handleSelectTarget(target: string) {
     setGameStruct((prev) =>
@@ -63,58 +70,80 @@ export default function Start() {
   }
 
   return (
-    <div>
-      <Link to="/">
-        <img
-          src={homeImage}
-          alt="home page"
-          className="bg-main-200 p-2 size-[50px] rounded-2xl mr-5 mt-7 cursor-pointer"
-        />
-      </Link>
-      <main className="w-[90%] mx-auto shadow-xl text-center mt-8 flex flex-col gap-5">
-        <div className="mb-5 text-2xl text-gray-400">
-          اعطي الجوال لللاعب
-          <p className="mt-8 text-4xl font-bold text-main-200">
+    <div className="flex flex-col max-w-lg min-h-screen gap-6 px-4 py-6 mx-auto sm:py-10">
+      <header className="flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-sm font-medium transition-colors border rounded-xl border-surface-border bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated"
+        >
+          <img src={homeImage} alt="" className="size-5" />
+          <span>الرئيسية</span>
+        </Link>
+
+        <span className="px-3 py-1.5 text-xs font-medium border rounded-full border-surface-border bg-surface-card text-ink-secondary">
+          لاعب {next + 1} من {users.length}
+        </span>
+      </header>
+
+      <main className="flex flex-col items-center gap-6 p-6 text-center border rounded-2xl sm:p-8 border-surface-border bg-surface-card animate-reveal">
+        <div className="space-y-2">
+          <p className="text-sm text-ink-secondary">مرّر الهاتف إلى اللاعب</p>
+          <h1 className="text-3xl font-bold sm:text-4xl text-main-100">
             {currentUser.user}
-          </p>
+          </h1>
         </div>
 
-        {!show && (
-          <Button
-            className="mx-auto bg-transparent border border-main-100 w-fit"
-            text="اظهار"
-            handleClick={() => setShow(true)}
-          />
-        )}
-
-        {show && (
-          <>
-            <p className="text-3xl">
-              انت :
-              <span className="text-main-100">
-                {getRoleLabel(currentUser.rule)}
-              </span>
+        {!show ? (
+          <div className="flex flex-col items-center w-full gap-4 p-6 border border-dashed rounded-xl border-surface-border bg-surface-base/40">
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              تأكد أن باقي اللاعبين لا ينظرون إلى الشاشة قبل كشف دورك.
             </p>
-            <img
-              className="p-2 mx-auto bg-white rounded-full size-20"
-              src={getRoleImage(currentUser.rule)}
-              alt={currentUser.rule}
+            <Button
+              className="w-full sm:w-auto"
+              variant="outline"
+              text="إظهار الدور"
+              handleClick={() => setShow(true)}
             />
-
-            {inspectorResult === "mafia" && (
+          </div>
+        ) : (
+          <div className="flex flex-col items-center w-full gap-5 animate-reveal">
+            <div className="flex items-center justify-center p-4 rounded-full bg-slate-100 size-24 ring-2 ring-white/20">
               <img
-                src={likeImage}
-                className="p-2 mx-auto bg-white rounded-full size-1/4"
-                alt="like"
+                className="size-14"
+                src={getRoleImage(currentUser.rule)}
+                alt={getRoleLabel(currentUser.rule)}
               />
-            )}
+            </div>
 
-            {inspectorResult === "not_mafia" && (
-              <img
-                src={disLikeImage}
-                className="p-2 mx-auto bg-white rounded-full size-1/4"
-                alt="dislike"
-              />
+            <div className="space-y-1">
+              <p className="text-sm text-ink-secondary">دورك في هذه الجولة</p>
+              <p className={`text-3xl font-bold ${roleColorClass}`}>
+                {getRoleLabel(currentUser.rule)}
+              </p>
+            </div>
+
+            {inspectorResult !== null && (
+              <div
+                role="status"
+                className={`flex items-center justify-center w-full gap-3 p-3.5 border rounded-xl ${
+                  inspectorResult === "mafia"
+                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
+                    : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                }`}
+              >
+                <div className="flex items-center justify-center p-1.5 rounded-full bg-slate-100 size-10 shrink-0">
+                  <img
+                    src={inspectorResult === "mafia" ? likeImage : disLikeImage}
+                    className="size-6"
+                    alt=""
+                  />
+                </div>
+                <span className="text-sm font-semibold sm:text-base">
+                  {inspectorResult === "mafia"
+                    ? "هذا اللاعب هو المافيا"
+                    : "هذا اللاعب ليس المافيا"}
+                </span>
+              </div>
             )}
 
             {hasNightAction && (
@@ -124,14 +153,14 @@ export default function Start() {
                 sendTo={handleSelectTarget}
               />
             )}
-          </>
+          </div>
         )}
 
         <Button
-          className="mt-5"
+          className="w-full mt-2"
           disabled={!canProceed}
           handleClick={handleClickSubmit}
-          text="التالي"
+          text={next === users.length - 1 ? "عرض النتيجة" : "التالي"}
         />
       </main>
     </div>

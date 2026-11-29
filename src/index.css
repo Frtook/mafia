@@ -1,6 +1,129 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  accent-color: #64bac7;
+}
+
 body {
-  @apply bg-main-300 text-white;
+  @apply min-h-screen font-sans antialiased bg-surface-base text-ink-primary selection:bg-main-100/30 selection:text-white;
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% 0%,
+    rgba(100, 186, 199, 0.08),
+    transparent 70%
+  );
+}
+
+:where(a:any-link, button, input, [tabindex]):focus-visible {
+  outline: 2px solid #64bac7;
+  outline-offset: 3px;
+}
+
+/* Prevent scroll chaining behind native modal dialogs */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgb(10 10 15 / 0.72);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .animate-reveal {
+    animation: panel-reveal 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes panel-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Parent-card selection styling via native :has() with fallback class support */
+.radio-card {
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.radio-card:has(input[type="radio"]:checked) {
+  background-color: rgb(100 186 199 / 0.14);
+  border-color: #64bac7;
+}
+
+@supports not selector(:has(*)) {
+  .radio-card.is-selected {
+    background-color: rgb(100 186 199 / 0.14);
+    border-color: #64bac7;
+  }
+}
+
+@media (forced-colors: active) {
+  .radio-card:has(input[type="radio"]:checked),
+  .radio-card.is-selected {
+    outline: 2px solid Highlight;
+  }
+}
+
+.radio-indicator {
+  display: none;
+}
+
+/* Fallback radio styling for browsers without accent-color support */
+@supports not (accent-color: #64bac7) {
+  .radio-card input[type="radio"].radio-input {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .radio-card .radio-indicator {
+    position: relative;
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    border: 2px solid #aba8bc;
+    flex-shrink: 0;
+  }
+
+  .radio-card input[type="radio"]:checked + .radio-indicator {
+    border-color: #64bac7;
+    background-image: radial-gradient(circle, #64bac7 45%, transparent 48%);
+  }
+
+  .radio-card input[type="radio"]:focus-visible + .radio-indicator {
+    outline: 2px solid #64bac7;
+    outline-offset: 2px;
+  }
 }

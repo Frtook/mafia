@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 interface PlayerRadioListProps {
   players: string[];
   onSelect: (player: string) => void;
@@ -7,24 +9,37 @@ export default function PlayerRadioList({
   players,
   onSelect,
 }: PlayerRadioListProps) {
+  const [selectedPlayer, setSelectedPlayer] = useState<string>("");
+
   return (
-    <>
-      {players.map((player, index) => (
-        <div
-          key={`${player}-${index}`}
-          className="flex flex-col gap-5 w-[30%] mx-auto"
-        >
-          <label className="flex items-center justify-center p-2 border border-main-100 rounded-xl">
-            <input
-              className="size-5"
-              type="radio"
-              onChange={() => onSelect(player)}
-              name="user"
-            />
-            <span className="mr-2 text-xl">{player}</span>
+    <div className="flex flex-col w-full gap-3">
+      {players.map((player, index) => {
+        const isSelected = selectedPlayer === player;
+        return (
+          <label
+            key={`${player}-${index}`}
+            className={`radio-card ${
+              isSelected ? "is-selected" : ""
+            } flex items-center justify-between w-full min-h-[54px] px-4 py-3 border rounded-xl cursor-pointer border-surface-border bg-surface-elevated/70 hover:border-main-100/60 hover:bg-surface-elevated`}
+          >
+            <span className="text-lg font-medium text-ink-primary">
+              {player}
+            </span>
+            <span className="flex items-center">
+              <input
+                className="radio-input size-5 shrink-0"
+                type="radio"
+                onChange={() => {
+                  setSelectedPlayer(player);
+                  onSelect(player);
+                }}
+                name="user"
+              />
+              <span className="radio-indicator" aria-hidden="true" />
+            </span>
           </label>
-        </div>
-      ))}
-    </>
+        );
+      })}
+    </div>
   );
 }

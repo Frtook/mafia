@@ -3,12 +3,30 @@ export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          '"IBM Plex Sans Arabic"',
+          "system-ui",
+          "-apple-system",
+          "sans-serif",
+        ],
+      },
       colors: {
         main: {
           100: "#64BAC7",
-          200: "#C05372",
-          300: "#2E2D35",
-          400: "#1b1b1b",
+          200: "#B84365",
+          300: "#16151C",
+          400: "#1F1E28",
+        },
+        surface: {
+          base: "#131218",
+          card: "#1D1C26",
+          elevated: "#272532",
+          border: "#353244",
+        },
+        ink: {
+          primary: "#F4F4F7",
+          secondary: "#ABA8BC",
         },
       },
     },
