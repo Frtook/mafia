@@ -63,11 +63,9 @@ export default function Popup({
             <div className="max-h-[65vh] overflow-y-auto p-1">{children}</div>
 
             <div className="flex justify-end pt-2">
-              <Button
-                className="w-full sm:w-auto"
-                text={confirmText}
-                handleClick={handleClick}
-              />
+              <Button className="w-full sm:w-auto" handleClick={handleClick}>
+                {confirmText}
+              </Button>
             </div>
           </div>
         </Dialog.Popup>

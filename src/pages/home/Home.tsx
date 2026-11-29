@@ -181,30 +181,28 @@ export default function Home() {
         </div>
 
         {users.length === 0 ? (
-          <div
-            role="status"
-            className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-surface-border bg-surface-base/40 p-6 text-center"
-          >
-            <p className="text-base font-semibold text-ink-primary">
+          <output className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-surface-border bg-surface-base/40 p-6 text-center">
+            <span className="text-base font-semibold text-ink-primary">
               لا يوجد لاعبون بعد
-            </p>
-            <p className="max-w-xs text-sm text-ink-secondary">
+            </span>
+            <span className="max-w-xs text-sm text-ink-secondary">
               أضف 4 لاعبين على الأقل ليتم توزيع الأدوار وبدء الجولة.
-            </p>
+            </span>
             <Button
-              text="إضافة أول لاعب"
               variant="outline"
               handleClick={openAddModal}
               className="mt-1"
-            />
-          </div>
+            >
+              إضافة أول لاعب
+            </Button>
+          </output>
         ) : (
           <ScrollArea className="min-h-0 flex-1">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {users.map((name, index) => (
                 <Card
                   name={name}
-                  key={`${name}-${index}`}
+                  key={name}
                   handleDelete={() =>
                     setUsers(
                       users.filter((_, itemIndex) => itemIndex !== index)
@@ -222,9 +220,10 @@ export default function Home() {
         <Button
           className="flex-1"
           disabled={!isReady}
-          text="ابدأ اللعبة"
           handleClick={handleStartClick}
-        />
+        >
+          ابدأ اللعبة
+        </Button>
         <button
           type="button"
           onClick={openAddModal}

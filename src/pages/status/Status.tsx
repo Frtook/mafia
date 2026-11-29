@@ -200,9 +200,10 @@ export default function Status() {
             {!end && (
               <Button
                 className="w-full shrink-0"
-                text="بدء التصويت"
                 handleClick={() => setVote(true)}
-              />
+              >
+                بدء التصويت
+              </Button>
             )}
           </>
         )}
@@ -225,10 +226,11 @@ export default function Status() {
                 </p>
                 <Button
                   variant="outline"
-                  text="إظهار"
                   handleClick={() => setShow(true)}
                   className="w-full sm:w-auto"
-                />
+                >
+                  إظهار
+                </Button>
               </div>
             ) : (
               <div className="animate-reveal flex min-h-0 w-full flex-1 flex-col gap-3">
@@ -245,10 +247,11 @@ export default function Status() {
 
             <Button
               className="w-full shrink-0"
-              text={next === gameStruct.length - 1 ? "عرض النتيجة" : "التالي"}
               disabled={!show || !isActive}
               handleClick={handleClickSubmit}
-            />
+            >
+              {next === gameStruct.length - 1 ? "عرض النتيجة" : "التالي"}
+            </Button>
           </>
         )}
 
@@ -277,25 +280,24 @@ export default function Status() {
         )}
 
         {end && winner !== null && (
-          <div
-            role="status"
+          <output
             className={`flex w-full shrink-0 items-center justify-center gap-3 rounded-xl border p-3.5 ${
               winner === "mafia"
                 ? "border-rose-500/40 bg-rose-500/10"
                 : "border-emerald-500/40 bg-emerald-500/10"
             }`}
           >
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-slate-100 p-2 ring-2 ring-white/20">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-slate-100 p-2 ring-2 ring-white/20">
               <img src={mafiaImage} alt="" className="size-7" />
-            </div>
-            <p
+            </span>
+            <span
               className={`text-base font-bold sm:text-lg ${
                 winner === "mafia" ? "text-rose-200" : "text-emerald-200"
               }`}
             >
               {winnerMessage}
-            </p>
-          </div>
+            </span>
+          </output>
         )}
 
         {end && voteTally.length > 0 && (
@@ -312,7 +314,7 @@ export default function Status() {
                   const isTopTarget = !isTie && item.name === voteName;
                   return (
                     <li
-                      key={`${item.name}-${index}`}
+                      key={item.name}
                       className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 ${
                         isTopTarget
                           ? "border-main-100 bg-main-100/15"
@@ -355,11 +357,9 @@ export default function Status() {
         )}
 
         {end && winner !== null && (
-          <Button
-            className="w-full shrink-0"
-            text="لعبة جديدة"
-            handleClick={handleNewGame}
-          />
+          <Button className="w-full shrink-0" handleClick={handleNewGame}>
+            لعبة جديدة
+          </Button>
         )}
       </main>
     </div>

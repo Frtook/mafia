@@ -92,7 +92,7 @@ export function getVoteResult(game: Person[]): VoteResult {
 
   const sorted = Array.from(voteCounts.entries())
     .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count);
+    .toSorted((a, b) => b.count - a.count);
 
   if (sorted.length >= 2 && sorted[0].count === sorted[1].count) {
     return { isTie: true, votedUser: "", tally: sorted };

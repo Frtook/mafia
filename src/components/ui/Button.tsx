@@ -1,5 +1,5 @@
 interface ButtonProps {
-  text: string;
+  children: React.ReactNode;
   handleClick: () => void;
   className?: string;
   disabled?: boolean;
@@ -17,7 +17,7 @@ const VARIANT_CLASSES: Record<NonNullable<ButtonProps["variant"]>, string> = {
 };
 
 export default function Button({
-  text,
+  children,
   handleClick,
   className = "",
   disabled = false,
@@ -35,7 +35,7 @@ export default function Button({
       onClick={handleClick}
       disabled={disabled}
     >
-      {text && <span>{text}</span>}
+      {children}
     </button>
   );
 }

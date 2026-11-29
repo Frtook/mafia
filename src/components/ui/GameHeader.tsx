@@ -86,10 +86,7 @@ export default function GameHeader({
                 <Dialog.Close className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-surface-border bg-surface-elevated px-5 py-2.5 font-semibold text-ink-primary transition-colors hover:bg-surface-border">
                   متابعة اللعب
                 </Dialog.Close>
-                <Button
-                  text="خروج للرئيسية"
-                  handleClick={() => navigate("/")}
-                />
+                <Button handleClick={() => navigate("/")}>خروج للرئيسية</Button>
               </div>
             </div>
           </Dialog.Popup>

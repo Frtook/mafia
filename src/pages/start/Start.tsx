@@ -32,11 +32,12 @@ export default function Start() {
   const [show, setShow] = useState(false);
   const [inspectorResult, setInspectorResult] = useState<InspectorResult>(null);
   const [hasSelectedTarget, setHasSelectedTarget] = useState(false);
-  const [citizenReady, setCitizenReady] = useState(false);
+  const [readyCitizenTurn, setReadyCitizenTurn] = useState<number | null>(null);
 
   const currentUser = gameStruct[next];
   const mafiaName = useMemo(() => getMafiaName(gameStruct), [gameStruct]);
   const hasNightAction = gameRule.includes(currentUser.rule);
+  const citizenReady = readyCitizenTurn === next;
   const canProceed =
     show && (hasNightAction ? hasSelectedTarget : citizenReady);
   const roleColorClass =
@@ -44,14 +45,12 @@ export default function Start() {
 
   useEffect(() => {
     if (!show || currentUser.rule !== "citizen") {
-      setCitizenReady(false);
       return;
     }
 
     // Delay Next button for 3 seconds after revealing a citizen role so onlookers cannot infer it
-    setCitizenReady(false);
     const timerId = window.setTimeout(() => {
-      setCitizenReady(true);
+      setReadyCitizenTurn(next);
     }, 3000);
 
     return () => window.clearTimeout(timerId);
@@ -83,7 +82,7 @@ export default function Start() {
     setShow(false);
     setInspectorResult(null);
     setHasSelectedTarget(false);
-    setCitizenReady(false);
+    setReadyCitizenTurn(null);
   }
 
   return (
@@ -112,9 +111,10 @@ export default function Start() {
             <Button
               className="w-full sm:w-auto"
               variant="outline"
-              text="إظهار الدور"
               handleClick={() => setShow(true)}
-            />
+            >
+              إظهار الدور
+            </Button>
           </div>
         ) : (
           <div className="animate-reveal flex min-h-0 w-full flex-1 flex-col items-center gap-3">
@@ -137,27 +137,26 @@ export default function Start() {
             </div>
 
             {inspectorResult !== null && (
-              <div
-                role="status"
+              <output
                 className={`flex w-full shrink-0 items-center justify-center gap-2.5 rounded-xl border px-3 py-2 ${
                   inspectorResult === "mafia"
                     ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
                     : "border-rose-500/40 bg-rose-500/10 text-rose-200"
                 }`}
               >
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 p-1">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 p-1">
                   <img
                     src={inspectorResult === "mafia" ? likeImage : disLikeImage}
                     className="size-5"
                     alt=""
                   />
-                </div>
+                </span>
                 <span className="text-sm font-semibold">
                   {inspectorResult === "mafia"
                     ? "هذا اللاعب هو المافيا"
                     : "هذا اللاعب ليس المافيا"}
                 </span>
-              </div>
+              </output>
             )}
 
             {hasNightAction ? (
@@ -185,8 +184,9 @@ export default function Start() {
           className="w-full shrink-0"
           disabled={!canProceed}
           handleClick={handleClickSubmit}
-          text={next === users.length - 1 ? "عرض النتيجة" : "التالي"}
-        />
+        >
+          {next === users.length - 1 ? "عرض النتيجة" : "التالي"}
+        </Button>
       </main>
     </div>
   );
