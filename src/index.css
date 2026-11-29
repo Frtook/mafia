@@ -12,7 +12,7 @@
 }
 
 body {
-  @apply min-h-screen font-sans antialiased bg-surface-base text-ink-primary selection:bg-main-100/30 selection:text-white;
+  @apply min-h-screen bg-surface-base font-sans text-ink-primary antialiased selection:bg-main-100/30 selection:text-white;
   background-image: radial-gradient(
     ellipse 80% 45% at 50% 0%,
     rgba(100, 186, 199, 0.08),
@@ -44,7 +44,9 @@ body {
 
 /* Parent-card selection styling via native :has() with fallback class support */
 .radio-card {
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .radio-card:has(input[type="radio"]:checked) {

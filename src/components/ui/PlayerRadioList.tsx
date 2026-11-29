@@ -15,8 +15,8 @@ export default function PlayerRadioList({
   const [selectedPlayer, setSelectedPlayer] = useState<string>("");
 
   return (
-    <ScrollArea className="flex-1 min-h-0">
-      <div className="flex flex-col w-full gap-2.5">
+    <ScrollArea className="min-h-0 flex-1">
+      <div className="flex w-full flex-col gap-2.5">
         {players.map((player, index) => {
           const isSelected = selectedPlayer === player;
           const stateClass = disabled
@@ -30,9 +30,9 @@ export default function PlayerRadioList({
               key={`${player}-${index}`}
               className={`radio-card ${
                 isSelected ? "is-selected" : ""
-              } flex items-center justify-between w-full min-h-[48px] px-4 py-2.5 border rounded-xl border-surface-border bg-surface-elevated/70 ${stateClass}`}
+              } flex min-h-[48px] w-full items-center justify-between rounded-xl border border-surface-border bg-surface-elevated/70 px-4 py-2.5 ${stateClass}`}
             >
-              <span className="text-base font-medium sm:text-lg text-ink-primary">
+              <span className="text-base font-medium text-ink-primary sm:text-lg">
                 {player}
               </span>
               <span className="flex items-center">

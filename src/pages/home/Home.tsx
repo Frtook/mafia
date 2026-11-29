@@ -123,17 +123,17 @@ export default function Home() {
   const isReady = users.length >= 4;
 
   return (
-    <main className="flex flex-col w-full max-w-3xl gap-4 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] mx-auto h-dvh sm:py-6 sm:gap-6">
-      <header className="flex items-start justify-between gap-3 pb-4 border-b shrink-0 border-surface-border">
+    <main className="mx-auto flex h-dvh w-full max-w-3xl flex-col gap-4 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:gap-6 sm:py-6">
+      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-surface-border pb-4">
         <div className="flex items-center gap-3 sm:gap-4">
-          <div className="flex items-center justify-center rounded-2xl size-12 sm:size-14 bg-slate-100 ring-1 ring-white/20 shrink-0">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 ring-1 ring-white/20 sm:size-14">
             <img src={mafiaImage} alt="" className="size-8 sm:size-9" />
           </div>
           <div className="space-y-0.5">
-            <h1 className="text-xl font-bold sm:text-3xl text-ink-primary">
+            <h1 className="text-xl font-bold text-ink-primary sm:text-3xl">
               لعبة مافيا
             </h1>
-            <p className="text-xs leading-relaxed sm:text-base text-ink-secondary">
+            <p className="text-xs leading-relaxed text-ink-secondary sm:text-base">
               تحدي الخداع والاستنتاج الجماعي — اكتشفوا المافيا قبل أن يقضي
               عليكم.
             </p>
@@ -144,7 +144,7 @@ export default function Home() {
           type="button"
           onClick={() => setShowInfo(true)}
           aria-label="قواعد اللعبة"
-          className="inline-flex items-center gap-2 min-h-[44px] px-3 py-2 text-sm font-medium transition-colors border rounded-xl border-surface-border bg-surface-card text-ink-primary hover:bg-surface-elevated shrink-0"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-surface-border bg-surface-card px-3 py-2 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-elevated"
         >
           <img className="size-5" src={infoImage} alt="" />
           <span className="hidden sm:inline">قواعد اللعبة</span>
@@ -153,17 +153,20 @@ export default function Home() {
 
       <section
         aria-labelledby="players-heading"
-        className="flex flex-col flex-1 min-h-0 gap-4 p-4 border rounded-2xl sm:p-6 border-surface-border bg-surface-card/75"
+        className="flex min-h-0 flex-1 flex-col gap-4 rounded-2xl border border-surface-border bg-surface-card/75 p-4 sm:p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <h2 id="players-heading" className="text-base font-bold sm:text-lg text-ink-primary">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+          <h2
+            id="players-heading"
+            className="text-base font-bold text-ink-primary sm:text-lg"
+          >
             اللاعبون ({users.length})
           </h2>
           <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full border ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
               isReady
-                ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
-                : "bg-surface-elevated text-ink-secondary border-surface-border"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                : "border-surface-border bg-surface-elevated text-ink-secondary"
             }`}
           >
             <span aria-hidden="true">{isReady ? "✓" : "•"}</span>
@@ -180,7 +183,7 @@ export default function Home() {
         {users.length === 0 ? (
           <div
             role="status"
-            className="flex flex-col items-center justify-center flex-1 gap-3 p-6 text-center border border-dashed rounded-xl border-surface-border bg-surface-base/40"
+            className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-surface-border bg-surface-base/40 p-6 text-center"
           >
             <p className="text-base font-semibold text-ink-primary">
               لا يوجد لاعبون بعد
@@ -196,14 +199,16 @@ export default function Home() {
             />
           </div>
         ) : (
-          <ScrollArea className="flex-1 min-h-0">
+          <ScrollArea className="min-h-0 flex-1">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {users.map((name, index) => (
                 <Card
                   name={name}
                   key={`${name}-${index}`}
                   handleDelete={() =>
-                    setUsers(users.filter((_, itemIndex) => itemIndex !== index))
+                    setUsers(
+                      users.filter((_, itemIndex) => itemIndex !== index)
+                    )
                   }
                   handleEdit={() => openEditModal(index)}
                 />
@@ -213,7 +218,7 @@ export default function Home() {
         )}
       </section>
 
-      <div className="flex flex-row gap-3 shrink-0">
+      <div className="flex shrink-0 flex-row gap-3">
         <Button
           className="flex-1"
           disabled={!isReady}
@@ -223,7 +228,7 @@ export default function Home() {
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center justify-center gap-2 min-h-[46px] px-4 sm:px-5 py-2.5 text-sm sm:text-base font-semibold transition-colors border rounded-xl border-main-100/50 bg-main-100/10 text-main-100 hover:bg-main-100/20 shrink-0"
+          className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl border border-main-100/50 bg-main-100/10 px-4 py-2.5 text-sm font-semibold text-main-100 transition-colors hover:bg-main-100/20 sm:px-5 sm:text-base"
         >
           <img src={userImage} alt="" className="size-5" />
           <span>إضافة لاعب</span>
@@ -241,14 +246,14 @@ export default function Home() {
         <div>
           <label
             htmlFor={inputId}
-            className="block mb-2 text-sm font-medium text-ink-secondary"
+            className="mb-2 block text-sm font-medium text-ink-secondary"
           >
             اسم اللاعب
           </label>
           <input
             ref={inputRef}
             id={inputId}
-            className="w-full px-4 py-3 text-base transition-colors border rounded-xl bg-surface-elevated text-ink-primary placeholder:text-ink-secondary/60 border-surface-border focus:border-main-100"
+            className="w-full rounded-xl border border-surface-border bg-surface-elevated px-4 py-3 text-base text-ink-primary transition-colors placeholder:text-ink-secondary/60 focus:border-main-100"
             placeholder="مثال: أحمد"
             value={user}
             aria-invalid={Boolean(error)}
@@ -264,7 +269,7 @@ export default function Home() {
             <p
               id={errorId}
               role="alert"
-              className="flex items-center gap-2 mt-2 text-sm text-rose-300"
+              className="mt-2 flex items-center gap-2 text-sm text-rose-300"
             >
               <span aria-hidden="true">⚠</span>
               <span>{error}</span>

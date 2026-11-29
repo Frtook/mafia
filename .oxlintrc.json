@@ -1,13 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "eslint",
-    "typescript",
-    "react",
-    "jsx-a11y",
-    "unicorn",
-    "oxc"
-  ],
+  "plugins": ["eslint", "typescript", "react", "jsx-a11y", "unicorn", "oxc"],
   "env": {
     "browser": true,
     "es2020": true

@@ -36,7 +36,7 @@ export interface GameNavigationState {
   round: number;
 }
 
-export function shuffleArray<T>(items: T[]): T[] {
+function shuffleArray<T>(items: T[]): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -45,7 +45,7 @@ export function shuffleArray<T>(items: T[]): T[] {
   return result;
 }
 
-export function getStructGame(users: string[], rules: string[]): Person[] {
+function getStructGame(users: string[], rules: string[]): Person[] {
   return users.map((user, index) => ({
     user,
     rule: rules[index],

@@ -31,7 +31,7 @@ export default function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center min-h-[46px] px-6 py-2.5 font-semibold rounded-xl transition-colors duration-150 ${stateClass} ${className}`.trim()}
+      className={`inline-flex min-h-[46px] items-center justify-center rounded-xl px-6 py-2.5 font-semibold transition-colors duration-150 ${stateClass} ${className}`.trim()}
       onClick={handleClick}
       disabled={disabled}
     >

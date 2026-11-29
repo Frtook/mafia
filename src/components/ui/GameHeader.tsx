@@ -28,21 +28,21 @@ export default function GameHeader({
 
   return (
     <>
-      <header className="flex items-center justify-between gap-2 shrink-0">
+      <header className="flex shrink-0 items-center justify-between gap-2">
         <button
           type="button"
           onClick={handleHomeClick}
-          className="inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 text-sm font-medium transition-colors border rounded-xl border-surface-border bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated shrink-0"
+          className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl border border-surface-border bg-surface-card px-3.5 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink-primary"
         >
           <img src={homeImage} alt="" className="size-5" />
           <span>الرئيسية</span>
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1.5 text-xs font-semibold border rounded-full border-main-100/35 bg-main-100/10 text-main-100">
+          <span className="rounded-full border border-main-100/35 bg-main-100/10 px-2.5 py-1.5 text-xs font-semibold text-main-100">
             الجولة {round}
           </span>
-          <span className="px-2.5 py-1.5 text-xs font-medium border rounded-full border-surface-border bg-surface-card text-ink-secondary">
+          <span className="rounded-full border border-surface-border bg-surface-card px-2.5 py-1.5 text-xs font-medium text-ink-secondary">
             {statusLabel}
           </span>
         </div>
@@ -50,16 +50,16 @@ export default function GameHeader({
 
       <Dialog.Root open={leaveDialogOpen} onOpenChange={setLeaveDialogOpen}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 min-h-dvh bg-black/70 backdrop-blur-sm transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none" />
-          <Dialog.Popup className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-md rounded-2xl border border-surface-border bg-surface-card p-6 text-ink-primary shadow-2xl transition-[transform,opacity] duration-150 ease-out data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95 motion-reduce:transition-none">
+          <Dialog.Backdrop className="fixed inset-0 min-h-dvh bg-black/70 backdrop-blur-sm transition-opacity duration-150 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
+          <Dialog.Popup className="fixed left-1/2 top-1/2 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-surface-border bg-surface-card p-6 text-ink-primary shadow-2xl transition-[transform,opacity] duration-150 ease-out data-[ending-style]:scale-95 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none">
             <div className="flex flex-col gap-5">
-              <div className="flex items-center justify-between gap-4 pb-3 border-b border-surface-border">
+              <div className="flex items-center justify-between gap-4 border-b border-surface-border pb-3">
                 <Dialog.Title className="text-lg font-bold text-ink-primary">
                   إنهاء اللعبة الحالية؟
                 </Dialog.Title>
                 <Dialog.Close
                   aria-label="إغلاق النافذة"
-                  className="inline-flex items-center justify-center transition-colors rounded-xl size-10 bg-surface-elevated text-ink-secondary hover:text-ink-primary hover:bg-surface-border"
+                  className="inline-flex size-10 items-center justify-center rounded-xl bg-surface-elevated text-ink-secondary transition-colors hover:bg-surface-border hover:text-ink-primary"
                 >
                   <svg
                     aria-hidden="true"
@@ -83,7 +83,7 @@ export default function GameHeader({
               </Dialog.Description>
 
               <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-                <Dialog.Close className="inline-flex items-center justify-center min-h-[46px] px-5 py-2.5 font-semibold transition-colors border rounded-xl border-surface-border bg-surface-elevated text-ink-primary hover:bg-surface-border">
+                <Dialog.Close className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-surface-border bg-surface-elevated px-5 py-2.5 font-semibold text-ink-primary transition-colors hover:bg-surface-border">
                   متابعة اللعب
                 </Dialog.Close>
                 <Button

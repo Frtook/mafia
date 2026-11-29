@@ -29,8 +29,8 @@ export default function List({
       : users;
 
   return (
-    <div className="flex flex-col flex-1 w-full min-h-0 gap-2 text-right">
-      <h2 className="text-sm font-semibold text-center sm:text-base text-ink-secondary shrink-0">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-2 text-right">
+      <h2 className="shrink-0 text-center text-sm font-semibold text-ink-secondary sm:text-base">
         {actionLabel}
       </h2>
       <PlayerRadioList
