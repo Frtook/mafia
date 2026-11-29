@@ -1,10 +1,9 @@
 // images
-import homeImage from "../../assets/icons/home.svg";
 import likeImage from "../../assets/icons/like.svg";
 import disLikeImage from "../../assets/icons/dislike.svg";
 // hooks
-import { useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 // helper
 import { gameRule } from "../../helper/staticVar";
 import { Person } from "../../helper/interfase";
@@ -15,6 +14,7 @@ import {
 } from "../../helper/helper";
 // components
 import Button from "../../components/ui/Button";
+import GameHeader from "../../components/ui/GameHeader";
 import List from "./List";
 
 type InspectorResult = "mafia" | "not_mafia" | null;
@@ -30,16 +30,34 @@ export default function Start() {
   const navigate = useNavigate();
   const [gameStruct, setGameStruct] = useState<Person[]>(location.state.game);
   const users = location.state.users as string[];
+  const allUsers = (location.state.allUsers as string[] | undefined) ?? users;
+  const round = (location.state.round as number | undefined) ?? 1;
   const [next, setNext] = useState(0);
   const [show, setShow] = useState(false);
   const [inspectorResult, setInspectorResult] = useState<InspectorResult>(null);
   const [hasSelectedTarget, setHasSelectedTarget] = useState(false);
+  const [citizenReady, setCitizenReady] = useState(false);
 
   const currentUser = gameStruct[next];
   const mafiaName = useMemo(() => getMafiaName(gameStruct), [gameStruct]);
   const hasNightAction = gameRule.includes(currentUser.rule);
-  const canProceed = show && (!hasNightAction || hasSelectedTarget);
+  const canProceed = show && (hasNightAction ? hasSelectedTarget : citizenReady);
   const roleColorClass = ROLE_TEXT_COLORS[currentUser.rule] ?? "text-ink-primary";
+
+  useEffect(() => {
+    if (!show || currentUser.rule !== "citizen") {
+      setCitizenReady(false);
+      return;
+    }
+
+    // Delay Next button for 3 seconds after revealing a citizen role so onlookers cannot infer it
+    setCitizenReady(false);
+    const timerId = window.setTimeout(() => {
+      setCitizenReady(true);
+    }, 3000);
+
+    return () => window.clearTimeout(timerId);
+  }, [show, currentUser.rule, next]);
 
   function handleSelectTarget(target: string) {
     setGameStruct((prev) =>
@@ -58,7 +76,7 @@ export default function Start() {
   function handleClickSubmit() {
     if (next === users.length - 1) {
       navigate("/status", {
-        state: { gameStruct },
+        state: { gameStruct, allUsers, round },
       });
       return;
     }
@@ -67,23 +85,16 @@ export default function Start() {
     setShow(false);
     setInspectorResult(null);
     setHasSelectedTarget(false);
+    setCitizenReady(false);
   }
 
   return (
     <div className="flex flex-col w-full max-w-lg gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] mx-auto h-dvh sm:py-6 sm:gap-5">
-      <header className="flex items-center justify-between gap-4 shrink-0">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 text-sm font-medium transition-colors border rounded-xl border-surface-border bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated"
-        >
-          <img src={homeImage} alt="" className="size-5" />
-          <span>الرئيسية</span>
-        </Link>
-
-        <span className="px-3 py-1.5 text-xs font-medium border rounded-full border-surface-border bg-surface-card text-ink-secondary">
-          لاعب {next + 1} من {users.length}
-        </span>
-      </header>
+      <GameHeader
+        round={round}
+        statusLabel={`لاعب ${next + 1} من ${users.length}`}
+        confirmOnLeave
+      />
 
       <main className="flex flex-col flex-1 min-h-0 gap-4 p-4 text-center border rounded-2xl sm:p-6 border-surface-border bg-surface-card animate-reveal">
         <div className="space-y-1 shrink-0">
@@ -151,8 +162,13 @@ export default function Start() {
 
             {hasNightAction ? (
               <List
+                key={`${round}-${next}`}
                 users={users}
                 rule={currentUser.rule}
+                currentUser={currentUser.user}
+                disabled={
+                  currentUser.rule === "inspector" && inspectorResult !== null
+                }
                 sendTo={handleSelectTarget}
               />
             ) : (

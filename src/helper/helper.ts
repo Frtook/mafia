@@ -4,6 +4,7 @@ import physicianImage from "../assets/icons/physician.svg";
 import inspectorImage from "../assets/icons/inspector.svg";
 
 import { Person } from "./interfase";
+import { gameRule } from "./staticVar";
 
 const ROLE_LABELS: Record<string, string> = {
   mafia: "مافيا",
@@ -17,9 +18,22 @@ const ROLE_IMAGES: Record<string, string> = {
   inspector: inspectorImage,
 };
 
+export interface VoteCount {
+  name: string;
+  count: number;
+}
+
 export interface VoteResult {
   isTie: boolean;
   votedUser: string;
+  tally: VoteCount[];
+}
+
+export interface GameNavigationState {
+  game: Person[];
+  users: string[];
+  allUsers: string[];
+  round: number;
 }
 
 export function shuffleArray<T>(items: T[]): T[] {
@@ -81,10 +95,23 @@ export function getVoteResult(game: Person[]): VoteResult {
     .sort((a, b) => b.count - a.count);
 
   if (sorted.length >= 2 && sorted[0].count === sorted[1].count) {
-    return { isTie: true, votedUser: "" };
+    return { isTie: true, votedUser: "", tally: sorted };
   }
 
-  return { isTie: false, votedUser: sorted[0]?.name ?? "" };
+  return { isTie: false, votedUser: sorted[0]?.name ?? "", tally: sorted };
+}
+
+export function createNewGameState(playerNames: string[]): GameNavigationState {
+  const shuffledUsers = shuffleArray(playerNames);
+  const rules = shuffleArray(
+    gameRule.concat(Array(playerNames.length - 3).fill("citizen"))
+  );
+  return {
+    game: getStructGame(shuffledUsers, rules),
+    users: shuffledUsers,
+    allUsers: playerNames,
+    round: 1,
+  };
 }
 
 export function resetRoundActions(game: Person[]): Person[] {

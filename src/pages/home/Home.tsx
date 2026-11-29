@@ -13,9 +13,8 @@ import Popup from "./Popup.tsx";
 import Card from "./Card.tsx";
 import Info from "./Info.tsx";
 // helper
-import { shuffleArray, getStructGame } from "../../helper/helper.ts";
+import { createNewGameState } from "../../helper/helper.ts";
 import { getItem, setItem } from "../../helper/localStorage.ts";
-import { gameRule } from "../../helper/staticVar.ts";
 
 type UserModalMode = "add" | "edit" | null;
 
@@ -57,13 +56,8 @@ export default function Home() {
   }, [users]);
 
   const handleStartClick = () => {
-    const randomUsers = shuffleArray(users);
-    const rules = shuffleArray(
-      gameRule.concat(Array(users.length - 3).fill("citizen"))
-    );
-    const game = getStructGame(randomUsers, rules);
     navigate("/start", {
-      state: { game, users: randomUsers },
+      state: createNewGameState(users),
     });
   };
 
