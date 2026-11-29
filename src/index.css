@@ -7,6 +7,10 @@
   accent-color: #64bac7;
 }
 
+#root {
+  isolation: isolate;
+}
+
 body {
   @apply min-h-screen font-sans antialiased bg-surface-base text-ink-primary selection:bg-main-100/30 selection:text-white;
   background-image: radial-gradient(
@@ -21,36 +25,9 @@ body {
   outline-offset: 3px;
 }
 
-/* Prevent scroll chaining behind native modal dialogs */
-dialog:modal {
-  overscroll-behavior: contain;
-}
-
-dialog::backdrop {
-  background-color: rgb(10 10 15 / 0.72);
-  backdrop-filter: blur(6px);
-  overflow: hidden;
-  overscroll-behavior: contain;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  dialog[open] {
-    animation: dialog-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
   .animate-reveal {
     animation: panel-reveal 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-
-@keyframes dialog-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 

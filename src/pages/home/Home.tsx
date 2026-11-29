@@ -4,8 +4,9 @@ import userImage from "../../assets/icons/add-users.svg";
 import mafiaImage from "../../assets/icons/mafia.svg";
 // components
 import Button from "../../components/ui/Button.tsx";
+import ScrollArea from "../../components/ui/ScrollArea.tsx";
 // hooks
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 // home
 import Popup from "./Popup.tsx";
@@ -42,6 +43,7 @@ export default function Home() {
   const navigate = useNavigate();
   const inputId = useId();
   const errorId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [showInfo, setShowInfo] = useState(false);
   const [userModal, setUserModal] = useState<UserModalMode>(null);
 
@@ -199,18 +201,20 @@ export default function Home() {
             />
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {users.map((name, index) => (
-              <Card
-                name={name}
-                key={`${name}-${index}`}
-                handleDelete={() =>
-                  setUsers(users.filter((_, itemIndex) => itemIndex !== index))
-                }
-                handleEdit={() => openEditModal(index)}
-              />
-            ))}
-          </div>
+          <ScrollArea viewportClassName="max-h-72 sm:max-h-80">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {users.map((name, index) => (
+                <Card
+                  name={name}
+                  key={`${name}-${index}`}
+                  handleDelete={() =>
+                    setUsers(users.filter((_, itemIndex) => itemIndex !== index))
+                  }
+                  handleEdit={() => openEditModal(index)}
+                />
+              ))}
+            </div>
+          </ScrollArea>
         )}
       </section>
 
@@ -231,59 +235,58 @@ export default function Home() {
         </button>
       </div>
 
-      {userModal && (
-        <Popup
-          handleClose={closeUserModal}
-          title={modalTitle}
-          handleClick={handleSaveUser}
-          confirmText={userModal === "add" ? "إضافة" : "حفظ التعديل"}
-        >
-          <div>
-            <label
-              htmlFor={inputId}
-              className="block mb-2 text-sm font-medium text-ink-secondary"
+      <Popup
+        open={userModal !== null}
+        handleClose={closeUserModal}
+        title={modalTitle}
+        handleClick={handleSaveUser}
+        confirmText={userModal === "edit" ? "حفظ التعديل" : "إضافة"}
+        initialFocusRef={inputRef}
+      >
+        <div>
+          <label
+            htmlFor={inputId}
+            className="block mb-2 text-sm font-medium text-ink-secondary"
+          >
+            اسم اللاعب
+          </label>
+          <input
+            ref={inputRef}
+            id={inputId}
+            className="w-full px-4 py-3 text-base transition-colors border rounded-xl bg-surface-elevated text-ink-primary placeholder:text-ink-secondary/60 border-surface-border focus:border-main-100"
+            placeholder="مثال: أحمد"
+            value={user}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? errorId : undefined}
+            onChange={(e) => {
+              setUser(e.target.value);
+              if (error) setError("");
+            }}
+            onKeyDown={handleKeyDown}
+            type="text"
+          />
+          {error && (
+            <p
+              id={errorId}
+              role="alert"
+              className="flex items-center gap-2 mt-2 text-sm text-rose-300"
             >
-              اسم اللاعب
-            </label>
-            <input
-              id={inputId}
-              className="w-full px-4 py-3 text-base transition-colors border rounded-xl bg-surface-elevated text-ink-primary placeholder:text-ink-secondary/60 border-surface-border focus:border-main-100"
-              placeholder="مثال: أحمد"
-              value={user}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? errorId : undefined}
-              onChange={(e) => {
-                setUser(e.target.value);
-                if (error) setError("");
-              }}
-              onKeyDown={handleKeyDown}
-              type="text"
-              autoFocus
-            />
-            {error && (
-              <p
-                id={errorId}
-                role="alert"
-                className="flex items-center gap-2 mt-2 text-sm text-rose-300"
-              >
-                <span aria-hidden="true">⚠</span>
-                <span>{error}</span>
-              </p>
-            )}
-          </div>
-        </Popup>
-      )}
+              <span aria-hidden="true">⚠</span>
+              <span>{error}</span>
+            </p>
+          )}
+        </div>
+      </Popup>
 
-      {showInfo && (
-        <Popup
-          handleClose={() => setShowInfo(false)}
-          title="قواعد اللعبة"
-          handleClick={() => setShowInfo(false)}
-          confirmText="فهمت"
-        >
-          <Info />
-        </Popup>
-      )}
+      <Popup
+        open={showInfo}
+        handleClose={() => setShowInfo(false)}
+        title="قواعد اللعبة"
+        handleClick={() => setShowInfo(false)}
+        confirmText="فهمت"
+      >
+        <Info />
+      </Popup>
     </main>
   );
 }
