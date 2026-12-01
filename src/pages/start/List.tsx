@@ -1,9 +1,9 @@
 import PlayerRadioList from "../../components/ui/PlayerRadioList";
 
 const ACTION_LABELS: Record<string, string> = {
-  mafia: "اختر لاعباً لقتله",
-  physician: "اختر لاعباً لحمايته",
-  inspector: "اختر لاعباً لفحصه",
+  mafia: "اختر من تريد القضاء عليه الليلة",
+  physician: "اختر لاعباً لحمايته الليلة",
+  inspector: "اختر لاعباً للتحقق من هويته",
 };
 
 interface ListProps {

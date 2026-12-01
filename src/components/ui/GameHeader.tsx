@@ -55,7 +55,7 @@ export default function GameHeader({
             <div className="flex flex-col gap-5">
               <div className="flex items-center justify-between gap-4 border-b border-surface-border pb-3">
                 <Dialog.Title className="text-lg font-bold text-ink-primary">
-                  إنهاء اللعبة الحالية؟
+                  هل تريد الخروج من اللعبة؟
                 </Dialog.Title>
                 <Dialog.Close
                   aria-label="إغلاق النافذة"
@@ -78,8 +78,8 @@ export default function GameHeader({
               </div>
 
               <Dialog.Description className="text-sm leading-relaxed text-ink-secondary">
-                اللعبة لا تزال قيد التشغيل، وإذا رجعت للرئيسية سيتم فقدان تقدم
-                الجولة الحالية.
+                سيتم إنهاء اللعبة الحالية وفقدان تقدم الجولة والعودة إلى
+                الرئيسية.
               </Dialog.Description>
 
               <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">

@@ -89,7 +89,7 @@ export default function Start() {
     <div className="mx-auto flex h-dvh w-full max-w-lg flex-col gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:gap-5 sm:py-6">
       <GameHeader
         round={round}
-        statusLabel={`لاعب ${next + 1} من ${users.length}`}
+        statusLabel={`اللاعب ${next + 1} من ${users.length}`}
         confirmOnLeave
       />
 
@@ -106,7 +106,7 @@ export default function Start() {
         {!show ? (
           <div className="flex w-full flex-1 flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-surface-border bg-surface-base/40 p-6">
             <p className="text-sm leading-relaxed text-ink-secondary">
-              تأكد أن باقي اللاعبين لا ينظرون إلى الشاشة قبل كشف دورك.
+              تأكد أن أحداً لا ينظر إلى الشاشة قبل كشف دورك.
             </p>
             <Button
               className="w-full sm:w-auto"
@@ -127,7 +127,7 @@ export default function Start() {
                 />
               </div>
               <div className="text-right">
-                <p className="text-xs text-ink-secondary">دورك في هذه الجولة</p>
+                <p className="text-xs text-ink-secondary">دورك السري</p>
                 <p
                   className={`text-xl font-bold sm:text-2xl ${roleColorClass}`}
                 >
@@ -153,8 +153,8 @@ export default function Start() {
                 </span>
                 <span className="text-sm font-semibold">
                   {inspectorResult === "mafia"
-                    ? "هذا اللاعب هو المافيا"
-                    : "هذا اللاعب ليس المافيا"}
+                    ? "تم الكشف: هذا اللاعب هو المافيا!"
+                    : "بريء: هذا اللاعب ليس المافيا"}
                 </span>
               </output>
             )}
@@ -173,7 +173,8 @@ export default function Start() {
             ) : (
               <div className="flex flex-1 items-center justify-center px-4">
                 <p className="text-sm leading-relaxed text-ink-secondary">
-                  راقب نقاش اللاعبين جيداً وساهم في كشف المافيا أثناء التصويت.
+                  راقب نقاش اللاعبين بتركيز وساعد فريقك في كشف المافيا عند
+                  التصويت.
                 </p>
               </div>
             )}
@@ -185,7 +186,7 @@ export default function Start() {
           disabled={!canProceed}
           handleClick={handleClickSubmit}
         >
-          {next === users.length - 1 ? "عرض النتيجة" : "التالي"}
+          {next === users.length - 1 ? "عرض نتيجة الليل" : "التالي"}
         </Button>
       </main>
     </div>

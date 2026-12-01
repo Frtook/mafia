@@ -148,8 +148,8 @@ export default function Status() {
 
   const winnerMessage =
     winner === "mafia"
-      ? `فاز المافيا (${mafiaName}) — خسر المواطنون`
-      : `فاز المواطنون — خسر المافيا (${mafiaName})`;
+      ? `انتصر المافيا (${mafiaName}) وخسر المواطنون`
+      : `انتصر المواطنون! تم كشف المافيا (${mafiaName})`;
 
   const showNightSummary = !vote && !isTie && voteName === "";
   const showVoteOutcome = end && !isTie && voteName !== "";
@@ -192,8 +192,8 @@ export default function Status() {
 
               <h1 className="text-2xl font-bold leading-snug text-ink-primary sm:text-3xl">
                 {nightVictim === ""
-                  ? "مفيش احد مات"
-                  : `اللاعب ${nightVictim} مات`}
+                  ? "لم يمت أحد هذه الليلة"
+                  : `تم القضاء على ${nightVictim} هذه الليلة`}
               </h1>
             </div>
 
@@ -212,7 +212,7 @@ export default function Status() {
           <>
             <div className="shrink-0 space-y-1">
               <p className="text-xs text-ink-secondary sm:text-sm">
-                دور التصويت للاعب
+                حان دور التصويت للاعب
               </p>
               <h1 className="text-2xl font-bold text-main-100 sm:text-3xl">
                 {currentUser?.user}
@@ -222,20 +222,20 @@ export default function Status() {
             {!show ? (
               <div className="flex w-full flex-1 flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-surface-border bg-surface-base/40 p-6">
                 <p className="text-sm leading-relaxed text-ink-secondary">
-                  اضغط لإظهار قائمة التصويت واختيار المشتبه به سراً.
+                  تأكد من سرية الشاشة، ثم اضغط لإظهار قائمة التصويت.
                 </p>
                 <Button
                   variant="outline"
                   handleClick={() => setShow(true)}
                   className="w-full sm:w-auto"
                 >
-                  إظهار
+                  إظهار القائمة
                 </Button>
               </div>
             ) : (
               <div className="animate-reveal flex min-h-0 w-full flex-1 flex-col gap-3">
                 <p className="shrink-0 text-sm font-medium text-ink-secondary">
-                  اختر الشخص الذي تشتبه أنه المافيا
+                  اختر اللاعب الذي تشك أنه المافيا
                 </p>
                 <Vote
                   key={`${round}-${next}`}
@@ -250,7 +250,7 @@ export default function Status() {
               disabled={!show || !isActive}
               handleClick={handleClickSubmit}
             >
-              {next === gameStruct.length - 1 ? "عرض النتيجة" : "التالي"}
+              {next === gameStruct.length - 1 ? "عرض نتيجة التصويت" : "التالي"}
             </Button>
           </>
         )}
@@ -262,7 +262,7 @@ export default function Status() {
               <span>تساوي الأصوات</span>
             </span>
             <h1 className="text-2xl font-bold text-ink-primary sm:text-3xl">
-              تعادل
+              تعادل في الأصوات
             </h1>
             <p className="text-xs text-ink-secondary sm:text-sm">
               لم يخرج أي لاعب من اللعبة في هذه الجولة.
@@ -273,8 +273,17 @@ export default function Status() {
         {showVoteOutcome && (
           <div className="shrink-0 space-y-1">
             <h1 className="text-2xl font-bold text-ink-primary sm:text-3xl">
-              <span className="text-main-100">{voteName}</span>{" "}
-              {voteName === mafiaName ? "هو المافيا" : "مش هو المافيا"}
+              {voteName === mafiaName ? (
+                <>
+                  تم كشفه! <span className="text-main-100">{voteName}</span> هو
+                  المافيا
+                </>
+              ) : (
+                <>
+                  خيار خاطئ! <span className="text-main-100">{voteName}</span>{" "}
+                  ليس المافيا
+                </>
+              )}
             </h1>
           </div>
         )}

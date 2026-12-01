@@ -5,16 +5,20 @@ export default function Info() {
         <h2 className="text-base font-bold text-ink-primary">أدوار اللعبة</h2>
         <ul className="space-y-2">
           <li className="rounded-xl border border-surface-border bg-surface-elevated/60 p-3">
-            <strong className="text-rose-300">المافيا:</strong> دوره يختار شخصاً
-            واحداً كل جولة لقتله.
+            <strong className="text-rose-300">المافيا:</strong> يختار لاعباً آخر
+            كل ليلة للقضاء عليه.
           </li>
           <li className="rounded-xl border border-surface-border bg-surface-elevated/60 p-3">
-            <strong className="text-main-100">الطبيب:</strong> دوره يختار شخصاً
-            لعلاجه، وإذا استهدفته المافيا ينجو من الموت.
+            <strong className="text-main-100">الطبيب:</strong> يختار لاعباً
+            لحمايته (ويمكنه حماية نفسه)، وإذا استهدفه المافيا ينجو.
           </li>
           <li className="rounded-xl border border-surface-border bg-surface-elevated/60 p-3">
-            <strong className="text-emerald-300">المحقق:</strong> دوره يفحص شخصاً
-            واحداً في كل جولة لمعرفة هل هو المافيا أم لا.
+            <strong className="text-emerald-300">المحقق:</strong> يفحص لاعباً آخر
+            في كل ليلة ليكتشف إن كان المافيا أم لا.
+          </li>
+          <li className="rounded-xl border border-surface-border bg-surface-elevated/60 p-3">
+            <strong className="text-ink-primary">المواطن:</strong> يشارك في
+            النقاش والتصويت لكشف المافيا.
           </li>
         </ul>
       </section>
@@ -26,8 +30,8 @@ export default function Info() {
         <ol className="list-decimal space-y-1.5 pr-5">
           <li>يمر الهاتف على كل لاعب ليرى دوره سراً.</li>
           <li>
-            في مرحلة الليل: تختار المافيا هدفها، ويختار الطبيب من يحميه، ويفحص
-            المحقق شخصاً واحداً.
+            في مرحلة الليل: يختار المافيا هدفه، ويختار الطبيب من يحميه، ويفحص
+            المحقق لاعباً واحداً.
           </li>
           <li>
             في الصباح: تُعلن نتيجة الليل، ثم يناقش الجميع ويصوّتون سراً لطرد
@@ -41,11 +45,11 @@ export default function Info() {
         <ul className="space-y-1.5">
           <li>
             <strong className="text-ink-primary">المافيا:</strong> البقاء حتى
-            يتساوى مع آخر مواطن.
+            يتبقى لاعبان فقط في اللعبة.
           </li>
           <li>
-            <strong className="text-ink-primary">المواطنون:</strong> كشف المافيا
-            وإخراجه بالتصويت.
+            <strong className="text-ink-primary">المواطنون:</strong> اكتشاف
+            المافيا وإخراجه بالتصويت.
           </li>
         </ul>
       </section>

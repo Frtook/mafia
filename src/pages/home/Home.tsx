@@ -18,6 +18,12 @@ import { getItem, setItem } from "../../helper/localStorage.ts";
 
 type UserModalMode = "add" | "edit" | null;
 
+function formatRemainingPlayers(count: number): string {
+  if (count === 1) return "أضف لاعباً واحداً على الأقل";
+  if (count === 2) return "أضف لاعبين اثنين على الأقل";
+  return `أضف ${count} لاعبين على الأقل`;
+}
+
 function loadSavedUsers(): string[] {
   try {
     const parsed: unknown = JSON.parse(getItem("users") || "[]");
@@ -85,7 +91,7 @@ export default function Home() {
 
     const trimmed = user.trim();
     if (!trimmed) {
-      setError("يرجى إدخال اسم لاعب صحيح");
+      setError("اكتب اسم اللاعب أولاً");
       return;
     }
 
@@ -95,7 +101,7 @@ export default function Home() {
         (userModal === "add" || index !== indexEdit)
     );
     if (isDuplicate) {
-      setError("هذا الاسم موجود بالفعل");
+      setError("هذا الاسم مضاف مسبقاً، اختر اسماً آخر");
       return;
     }
 
@@ -118,7 +124,7 @@ export default function Home() {
   };
 
   const modalTitle =
-    userModal === "add" ? "إضافة لاعب" : `تعديل ${users[indexEdit]}`;
+    userModal === "add" ? "إضافة لاعب" : `تعديل اسم ${users[indexEdit]}`;
   const remainingCount = Math.max(0, 4 - users.length);
   const isReady = users.length >= 4;
 
@@ -134,8 +140,7 @@ export default function Home() {
               لعبة مافيا
             </h1>
             <p className="text-xs leading-relaxed text-ink-secondary sm:text-base">
-              تحدي الخداع والاستنتاج الجماعي — اكتشفوا المافيا قبل أن يقضي
-              عليكم.
+              لعبة الخداع والاستنتاج الجماعي — اكشفوا المافيا قبل أن يقضي عليكم.
             </p>
           </div>
         </div>
@@ -171,11 +176,7 @@ export default function Home() {
           >
             <span aria-hidden="true">{isReady ? "✓" : "•"}</span>
             <span>
-              {isReady
-                ? "جاهز للبدء"
-                : `أضف ${remainingCount} ${
-                    remainingCount === 1 ? "لاعب" : "لاعبين"
-                  } على الأقل`}
+              {isReady ? "جاهز للبدء" : formatRemainingPlayers(remainingCount)}
             </span>
           </span>
         </div>
@@ -186,7 +187,7 @@ export default function Home() {
               لا يوجد لاعبون بعد
             </span>
             <span className="max-w-xs text-sm text-ink-secondary">
-              أضف 4 لاعبين على الأقل ليتم توزيع الأدوار وبدء الجولة.
+              أضف 4 لاعبين على الأقل لتوزيع الأدوار وبدء اللعب.
             </span>
             <Button
               variant="outline"
@@ -253,7 +254,7 @@ export default function Home() {
             ref={inputRef}
             id={inputId}
             className="w-full rounded-xl border border-surface-border bg-surface-elevated px-4 py-3 text-base text-ink-primary transition-colors placeholder:text-ink-secondary/60 focus:border-main-100"
-            placeholder="مثال: أحمد"
+            placeholder="اكتب اسم اللاعب..."
             value={user}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
