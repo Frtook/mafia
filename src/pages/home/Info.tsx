@@ -9,8 +9,9 @@ export default function Info() {
             كل ليلة للقضاء عليه.
           </li>
           <li className="rounded-xl border border-surface-border bg-surface-elevated/60 p-3">
-            <strong className="text-main-100">الطبيب:</strong> يختار لاعباً
-            لحمايته (ويمكنه حماية نفسه)، وإذا استهدفه المافيا ينجو.
+            <strong className="text-main-100">الطبيب:</strong> يختار لاعباً واحداً
+            كل ليلة لحمايته (ويمكنه حماية نفسه)؛ فإذا حاول المافيا قتل اللاعب
+            المحميّ ينجو في تلك الليلة.
           </li>
           <li className="rounded-xl border border-surface-border bg-surface-elevated/60 p-3">
             <strong className="text-emerald-300">المحقق:</strong> يفحص لاعباً آخر
@@ -44,12 +45,15 @@ export default function Info() {
         <h2 className="text-base font-bold text-ink-primary">شروط الفوز</h2>
         <ul className="space-y-1.5">
           <li>
-            <strong className="text-ink-primary">المافيا:</strong> البقاء حتى
-            يتبقى لاعبان فقط في اللعبة.
+            <strong className="text-ink-primary">المافيا:</strong> يفوز إذا
+            استمر في اللعب حتى يتبقى لاعبان فقط على قيد الحياة (المافيا ولاعب
+            واحد آخر).
           </li>
           <li>
-            <strong className="text-ink-primary">المواطنون:</strong> اكتشاف
-            المافيا وإخراجه بالتصويت.
+            <strong className="text-ink-primary">
+              المواطنون (مع الطبيب والمحقق):
+            </strong>{" "}
+            يفوزون فور كشف المافيا وإخراجه من اللعبة بأكثرية الأصوات.
           </li>
         </ul>
       </section>
